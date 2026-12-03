@@ -12,13 +12,16 @@
     String termFieldName = "";
     String useWildcard = "false";
     String isDdmField = "";
-
+    String name = "";
+    String picklistExternalIdentifier = "";
     if (Validator.isNotNull(reg_configuration)){
         multipleTermValues = portletPreferences.getValue("multipleTermValues", reg_configuration.multipleTermValues());
         termValue = portletPreferences.getValue("termValue", reg_configuration.termValue());
         termFieldName = portletPreferences.getValue("termFieldName", reg_configuration.termFieldName());
         useWildcard = portletPreferences.getValue("useWildcard", reg_configuration.useWildcard());
         isDdmField = portletPreferences.getValue("isDdmField", reg_configuration.isDdmField());
+        name = portletPreferences.getValue("name", reg_configuration.name());
+        picklistExternalIdentifier = portletPreferences.getValue("picklistExternalIdentifier", reg_configuration.picklistExternalIdentifier());
     }
 %>
 
@@ -85,6 +88,20 @@
                 helpMessage="If the terms field contains multiple values then a TermsFilter is applied."
                 value='<%= multipleTermValues %>'
                 type="toggle-switch"
+        >
+        </aui:input>
+
+        <aui:input
+                label="Name of search filter"
+                name="name"
+                value='<%= name %>'
+        >
+        </aui:input>
+
+        <aui:input
+                label="External identifier of picklist containing selection list"
+                name="picklistExternalIdentifier"
+                value='<%= picklistExternalIdentifier %>'
         >
         </aui:input>
 

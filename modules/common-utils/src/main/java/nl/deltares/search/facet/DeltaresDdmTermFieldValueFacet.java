@@ -53,10 +53,10 @@ public class DeltaresDdmTermFieldValueFacet extends BaseFacet {
         booleanFilter.add(queryFilter, BooleanClauseOccur.MUST);
 
         if  (_useWildCard) {
-            WildcardQuery wildcardQuery = new WildcardQueryImpl("ddmFieldArray.ddmFieldValueKeyword_String_sortable", _termFieldValue);
+            WildcardQuery wildcardQuery = new WildcardQueryImpl("ddmFieldArray.ddmFieldValueKeyword", _termFieldValue);
             booleanFilter.add(new QueryFilter(wildcardQuery), BooleanClauseOccur.MUST);
         } else {
-            booleanFilter.add(new TermFilter("ddmFieldArray.ddmFieldValueKeyword_String_sortable", _termFieldValue), BooleanClauseOccur.MUST);
+            booleanFilter.add(new TermFilter("ddmFieldArray.ddmFieldValueKeyword", _termFieldValue), BooleanClauseOccur.MUST);
         }
 
         BooleanQueryImpl booleanQuery = new BooleanQueryImpl();

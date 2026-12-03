@@ -29,6 +29,9 @@ public class SearchModuleKeys {
     public static final String TERMS_FACET_PORTLET =
             "nl_deltares_search_facet_terms_TermsFacetPortlet";
 
+    public static final String TERMS_SELECTION_FACET_PORTLET =
+            "nl_deltares_search_facet_selection_TermsSelectionFacetPortlet";
+
     public static final String RANGE_FACET_PORTLET =
             "nl_deltares_search_facet_range_RangeFacetPortlet";
 

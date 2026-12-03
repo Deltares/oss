@@ -21,7 +21,8 @@ import java.util.Map;
         configurationPid = "nl.deltares.search.facet.terms.TermsFacetConfiguration",
         configurationPolicy = ConfigurationPolicy.OPTIONAL, immediate = true,
         property = {
-                "javax.portlet.name=" + SearchModuleKeys.TERMS_FACET_PORTLET
+                "javax.portlet.name=" + SearchModuleKeys.TERMS_FACET_PORTLET,
+                "javax.portlet.name=" + SearchModuleKeys.TERMS_SELECTION_FACET_PORTLET
         },
         service = ConfigurationAction.class
 )
@@ -45,6 +46,8 @@ public class TermsFacetConfigurationAction extends DefaultConfigurationAction {
         setPreference(actionRequest, "termValue", ParamUtil.getString(actionRequest, "termValue"));
         setPreference(actionRequest, "isDdmField", ParamUtil.getString(actionRequest, "isDdmField"));
         setPreference(actionRequest, "useWildcard",String.valueOf(ParamUtil.getBoolean(actionRequest, "useWildcard")));
+        setPreference(actionRequest, "picklistExternalIdentifier", ParamUtil.getString(actionRequest, "picklistExternalIdentifier"));
+        setPreference(actionRequest, "name", ParamUtil.getString(actionRequest, "name"));
         super.processAction(portletConfig, actionRequest, actionResponse);
     }
 

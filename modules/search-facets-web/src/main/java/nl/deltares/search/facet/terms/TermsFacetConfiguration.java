@@ -22,4 +22,10 @@ public interface TermsFacetConfiguration {
     @Meta.AD(required = false, deflt = "false", description = "Does the Term value contain multiple values seperated by a space?")
     String multipleTermValues();
 
+    @Meta.AD(required = false, deflt = "" , description = "Only for Term selection: Configure the piclist name that contains the selection options field")
+    String picklistExternalIdentifier();
+
+    @Meta.AD(required = false, deflt = "" , description = "Only for Term selection: Name of the filter")
+    String name();
+
 }
