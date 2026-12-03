@@ -28,4 +28,7 @@ public interface TermsFacetConfiguration {
     @Meta.AD(required = false, deflt = "" , description = "Only for Term selection: Name of the filter")
     String name();
 
+    @Meta.AD(required = false, deflt = "false", description = "Enable dark mode for the facet")
+    String darkModus();
+
 }

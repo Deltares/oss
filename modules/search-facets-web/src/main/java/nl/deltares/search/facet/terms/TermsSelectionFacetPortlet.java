@@ -5,6 +5,7 @@ import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import nl.deltares.portal.utils.DsdJournalArticleUtils;
 import nl.deltares.search.constans.SearchModuleKeys;
@@ -12,10 +13,7 @@ import nl.deltares.search.util.FacetUtils;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
-import javax.portlet.Portlet;
-import javax.portlet.PortletException;
-import javax.portlet.RenderRequest;
-import javax.portlet.RenderResponse;
+import javax.portlet.*;
 import java.io.IOException;
 import java.util.Map;
 
@@ -49,18 +47,18 @@ public class TermsSelectionFacetPortlet extends MVCPortlet {
     public void render(RenderRequest renderRequest, RenderResponse renderResponse) throws IOException, PortletException {
 
         ThemeDisplay themeDisplay = (ThemeDisplay) renderRequest.getAttribute(WebKeys.THEME_DISPLAY);
-        TermsFacetConfiguration configuration = null;
-        try {
-            configuration = _configurationProvider.getPortletInstanceConfiguration(TermsFacetConfiguration.class, themeDisplay.getLayout(), themeDisplay.getPortletDisplay().getId());
-        } catch (ConfigurationException e) {
-            throw new PortletException(String.format("Could not get configuration : %s", e.getMessage()), e);
+        TermsFacetConfiguration configuration = getConfiguration(themeDisplay);
+        String picklistExternalIdentifier = configuration.picklistExternalIdentifier();
+
+        //First retrieve from request URL then try from session.
+        String selection = FacetUtils.getRequestParameter(picklistExternalIdentifier, renderRequest);
+        if (selection == null) {
+            selection = (String) FacetUtils.getFromSession(themeDisplay.getPortletDisplay().getId(), picklistExternalIdentifier, renderRequest);
         }
-        String selection = FacetUtils.getRequestParameter("selection-facet-" + configuration.name(), renderRequest);
         if (selection != null) {
             renderRequest.setAttribute("selection", selection);
         }
 
-        String picklistExternalIdentifier = configuration.picklistExternalIdentifier();
         long siteGroupId = themeDisplay.getSiteGroupId();
         try {
             if (picklistExternalIdentifier != null && !picklistExternalIdentifier.isEmpty()) {
@@ -71,13 +69,34 @@ public class TermsSelectionFacetPortlet extends MVCPortlet {
         } catch (PortalException e){
             throw new PortletException(String.format("Could not get picklist for '%s' : %s", picklistExternalIdentifier, e.getMessage()), e);
         }
+        renderRequest.setAttribute("id", picklistExternalIdentifier);
         renderRequest.setAttribute("name", configuration.name());
-
+        renderRequest.setAttribute("darkModus", configuration.darkModus());
 
         super.render(renderRequest, renderResponse);
     }
 
+    @SuppressWarnings("unused")
+    public void submitForm(ActionRequest actionRequest, ActionResponse actionResponse) throws PortletException {
+        ThemeDisplay themeDisplay = (ThemeDisplay) actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
+        TermsFacetConfiguration configuration = getConfiguration(themeDisplay);
+        final String id = configuration.picklistExternalIdentifier();
 
+        String selection = ParamUtil.getString(actionRequest, "terms-selection-facet-" + id);
+        if ("".equals(selection)) {
+            FacetUtils.removeFromSession(themeDisplay.getPortletDisplay().getId(), id, actionRequest);
+        } else {
+            FacetUtils.storeInSession(themeDisplay.getPortletDisplay().getId(), id, selection, actionRequest);
+        }
+    }
+
+    private TermsFacetConfiguration getConfiguration(ThemeDisplay themeDisplay) throws PortletException {
+        try {
+            return  _configurationProvider.getPortletInstanceConfiguration(TermsFacetConfiguration.class, themeDisplay.getLayout(), themeDisplay.getPortletDisplay().getId());
+        } catch (ConfigurationException e) {
+            throw new PortletException(String.format("Could not get configuration : %s", e.getMessage()), e);
+        }
+    }
     @Reference
     ConfigurationProvider _configurationProvider;
 

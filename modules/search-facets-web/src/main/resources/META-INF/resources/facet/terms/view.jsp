@@ -3,30 +3,40 @@
 <%@ include file="/META-INF/resources/init.jsp" %>
 
 <%
-    Map<String, String> selectionMap = (Map<String, String>) renderRequest.getAttribute("picklistFieldOptions");
+    Map<String, String> selectionMap = (Map<String, String>) request.getAttribute("picklistFieldOptions");
     if (selectionMap == null){
         selectionMap = Collections.emptyMap();
     }
-    String name = (String) renderRequest.getAttribute("name");
+    String selection = (String) request.getAttribute("selection");
+    String name = (String) request.getAttribute("name");
     if (name == null){
-        name = "Filter";
+        name = "Select...";
     }
-    String selection = (String) renderRequest.getAttribute("selection");
-
+    String cssClass = "selection-facet-form";
+    String darkModus = (String) request.getAttribute("darkModus");
+    if (Boolean.parseBoolean(darkModus)){
+        cssClass = "selection-facet-form-dark";
+    }
+    String id = (String) request.getAttribute("id");
 %>
+<% if (selectionMap.isEmpty()) {%>
 
+<div class="alert alert-info text-center">
+    <liferay-ui:message key="facet.terms.caption"/>
+</div>
+
+<% } else { %>
 <liferay-portlet:actionURL
         var="submitURL"
         name="submitForm"
 />
-<aui:form method="post" name="selectionFacetForm" action="<%=submitURL%>" cssClass="selection-facet-form-dark">
+<aui:form method="post" name="selectionFacetForm" action="<%=submitURL%>" cssClass="<%= cssClass %>">
 
     <aui:select
-            name='<%="selection-facet-" + (name)%>'
+            name='<%= "terms-selection-facet-" + ( id )%>'
             type="select"
-            cssClass='select-dark'
             label=""  value="<%= selection  %>">
-        <aui:option value="" label ='<%="Filter " + (name) + "..."%>' />
+        <aui:option value="" label ="<%=name%>" />
         <% for (String selectionValue : selectionMap.keySet()) { %>
         <aui:option value="<%=selectionValue%>" label ="<%=selectionMap.get(selectionValue)%>" />
         <%}%>
@@ -36,10 +46,10 @@
 
 <aui:script use="deltares-search-facet-util">
 
-    let selectionFacet = document.getElementById("<portlet:namespace />selection-facet-<%=name%>");
+    let selectionFacet = document.getElementById("<portlet:namespace />terms-selection-facet-<%=id%>");
     selectionFacet.addEventListener('change', function() {
-
-    var form = document.querySelector('form[name="<portlet:namespace />selectionFacetForm"]')
-    form.submit();
+        var form = document.querySelector('form[name="<portlet:namespace />selectionFacetForm"]')
+        form.submit();
     });
 </aui:script>
+<% } %>

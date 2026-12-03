@@ -14,6 +14,7 @@
     String isDdmField = "";
     String name = "";
     String picklistExternalIdentifier = "";
+    String darkModus = "false";
     if (Validator.isNotNull(reg_configuration)){
         multipleTermValues = portletPreferences.getValue("multipleTermValues", reg_configuration.multipleTermValues());
         termValue = portletPreferences.getValue("termValue", reg_configuration.termValue());
@@ -22,6 +23,7 @@
         isDdmField = portletPreferences.getValue("isDdmField", reg_configuration.isDdmField());
         name = portletPreferences.getValue("name", reg_configuration.name());
         picklistExternalIdentifier = portletPreferences.getValue("picklistExternalIdentifier", reg_configuration.picklistExternalIdentifier());
+        darkModus = portletPreferences.getValue("darkModus", reg_configuration.darkModus());
     }
 %>
 
@@ -34,8 +36,9 @@
         portletConfiguration="<%= true %>"
         var="configurationRenderURL"
 />
+<aui:form action="<%= configurationActionURL %>" method="post" name="fm" class="form-control-class">
 
-<aui:form action="<%= configurationActionURL %>" method="post" name="fm">
+    <aui:fieldset panelHeaderLinkCssClass="panel-header-class" >
     <aui:input
             name="<%= Constants.CMD %>"
             type="hidden"
@@ -47,8 +50,6 @@
             type="hidden"
             value="<%= configurationRenderURL %>"
     />
-
-    <aui:fieldset>
 
         <aui:input
                 label="Term field name"
@@ -105,8 +106,15 @@
         >
         </aui:input>
 
-    </aui:fieldset>
+        <aui:input
+                name="darkModus"
+                label="Enable dark mode"
+                type="toggle-switch"
+                value='<%= darkModus %>'
+        >
+        </aui:input>
 
+</aui:fieldset>
     <aui:button-row>
         <aui:button type="submit"></aui:button>
     </aui:button-row>

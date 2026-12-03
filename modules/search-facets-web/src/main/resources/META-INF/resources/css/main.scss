@@ -17,3 +17,9 @@ select.form-control:not([size]):not([multiple]) {
   }
 
 }
+
+.form-control-class{
+  /* This has been added to avoid the bottom of a form being overlapped by the button row. */
+  height: calc(100dvh - 100px);
+  overflow-y: auto;
+}

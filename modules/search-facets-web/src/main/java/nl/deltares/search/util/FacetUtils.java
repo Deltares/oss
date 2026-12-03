@@ -126,6 +126,16 @@ public class FacetUtils {
 
     }
 
+    public static String getRequestParameter(String portletId, String parameterName, PortletRequest request) {
+
+        //Does the parameter exist for current namespace
+        String searchParam = ParamUtil.getString(request, parameterName, null);
+        if (searchParam != null) return searchParam;
+        final HttpServletRequest originalHttpServletRequest = ((LiferayPortletRequest) request).getOriginalHttpServletRequest();
+        return ParamUtil.getString(originalHttpServletRequest, "_" + portletId + "_" + parameterName, null);
+
+    }
+
     public static void storeInSession(String portletId, String fieldName, Object fieldValue, PortletRequest request) {
         PortletSession portletSession = request.getPortletSession(true);
         portletSession.setAttribute("LIFERAY_SHARED_" + portletId + fieldName, fieldValue, PortletSession.APPLICATION_SCOPE);
