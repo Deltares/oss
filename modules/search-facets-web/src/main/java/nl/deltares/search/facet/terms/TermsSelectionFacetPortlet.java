@@ -51,8 +51,8 @@ public class TermsSelectionFacetPortlet extends MVCPortlet {
         String picklistExternalIdentifier = configuration.picklistExternalIdentifier();
 
         //First retrieve from request URL then try from session.
-        String selection = FacetUtils.getRequestParameter(picklistExternalIdentifier, renderRequest);
-        if (selection == null) {
+        String selection = ParamUtil.getString(renderRequest, "terms-selection-facet-" + picklistExternalIdentifier);
+        if (selection == null || selection.isEmpty()) {
             selection = (String) FacetUtils.getFromSession(themeDisplay.getPortletDisplay().getId(), picklistExternalIdentifier, renderRequest);
         }
         if (selection != null) {
