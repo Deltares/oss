@@ -99,6 +99,8 @@ public class DateRangeFacetPortlet extends MVCPortlet {
                     }
                 }
             }
+            renderRequest.setAttribute("darkModus", _configuration.darkModus());
+            renderRequest.setAttribute("title", _configuration.title());
         } catch (ConfigurationException e) {
             //
         }

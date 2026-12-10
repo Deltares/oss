@@ -21,7 +21,8 @@ import java.util.Map;
         configurationPid = "nl.deltares.search.facet.date.DateRangeFacetConfiguration",
         configurationPolicy = ConfigurationPolicy.OPTIONAL, immediate = true,
         property = {
-                "javax.portlet.name=" + SearchModuleKeys.DATE_RANGE_FACET_PORTLET
+                "javax.portlet.name=" + SearchModuleKeys.DATE_RANGE_FACET_PORTLET,
+                "javax.portlet.name=" + SearchModuleKeys.DATE_TOGGLE_FACET_PORTLET,
         },
         service = ConfigurationAction.class
 )
@@ -49,6 +50,10 @@ public class DateRangeFacetConfigurationAction extends DefaultConfigurationActio
 
         String setStartNow = ParamUtil.getString(actionRequest, "setStartNow");
         setPreference(actionRequest, "setStartNow", setStartNow);
+
+        setPreference(actionRequest, "darkModus",String.valueOf(ParamUtil.getBoolean(actionRequest, "darkModus")));
+        setPreference(actionRequest, "title", ParamUtil.getString(actionRequest, "title"));
+
         super.processAction(portletConfig, actionRequest, actionResponse);
     }
 

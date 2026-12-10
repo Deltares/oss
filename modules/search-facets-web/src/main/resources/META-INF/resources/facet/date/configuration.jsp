@@ -10,11 +10,14 @@
     String startDateConfig = null;
     String endDateConfig = null;
     String setStartNowConfig = null;
-
+    String darkModus = "false";
+    String title = "";
     if (Validator.isNotNull(configuration)) {
         startDateConfig = portletPreferences.getValue("startDate", configuration.startDate());
         endDateConfig = portletPreferences.getValue("endDate", configuration.endDate());
         setStartNowConfig = portletPreferences.getValue("setStartNow", configuration.setStartNow());
+        darkModus = portletPreferences.getValue("darkModus", configuration.darkModus());
+        title = portletPreferences.getValue("title", configuration.title());
     }
 
 %>
@@ -60,6 +63,20 @@
                 value="<%= setStartNowConfig %>">
         </aui:input>
 
+        <aui:input
+                name="darkModus"
+                label="Enable dark mode"
+                type="toggle-switch"
+                value='<%= darkModus %>'
+        >
+        </aui:input>
+
+        <aui:input
+                label="Title of search filter"
+                name="title"
+                value='<%= title %>'
+        >
+        </aui:input>
     </aui:fieldset>
 
     <aui:button-row>

@@ -16,5 +16,10 @@ public interface DateRangeFacetConfiguration {
     @Meta.AD(required = false)
     String setStartNow();
 
+    @Meta.AD(required = false, deflt = "false", description = "Enable dark mode for the facet")
+    String darkModus();
+
+    @Meta.AD(required = false, deflt = "Date Range" , description = "Title of facet")
+    String title();
 
 }

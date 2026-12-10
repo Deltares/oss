@@ -2,7 +2,15 @@
 <%
     String startDate = (String)renderRequest.getAttribute("startDate") ;
     String endDate = (String)renderRequest.getAttribute("endDate");
-
+    String darkModus = (String) request.getAttribute("darkModus");
+    String cssClass = "date-facet-form";
+    if (Boolean.parseBoolean(darkModus)){
+        cssClass = "date-facet-form-dark";
+    }
+    String title = (String) request.getAttribute("title");
+    if (title == null){
+        title = "";
+    }
 %>
 
 <liferay-portlet:actionURL
@@ -11,8 +19,8 @@
 />
 
 <span id="<portlet:namespace/>dateRange-message-block"></span>
-<aui:form method="post" name="dateRangeFacetForm" action="<%=submitURL%>">
-    <label ><liferay-ui:message key="facet.date-range.label"/></label>
+<aui:form method="post" name="dateRangeFacetForm" action="<%=submitURL%>" cssClass="<%= cssClass %>">
+    <label ><%= title %> </label>
     <div class="form-group-autofit">
         <aui:input name="startDate" label="" type="text" wrapperCssClass="form-group-item"
                    value='<%=startDate == null ? "" : startDate%>'/>

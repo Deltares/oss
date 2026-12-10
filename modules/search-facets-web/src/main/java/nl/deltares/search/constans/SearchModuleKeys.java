@@ -23,6 +23,9 @@ public class SearchModuleKeys {
     public static final String DATE_RANGE_FACET_PORTLET =
             "nl_deltares_search_facet_date_DateRangeFacetPortlet";
 
+    public static final String DATE_TOGGLE_FACET_PORTLET =
+            "nl_deltares_search_facet_date_DateToggleFacetPortlet";
+
     public static final String EVENT_FACET_PORTLET =
             "nl_deltares_search_facet_event_EventFacetPortlet";
 
