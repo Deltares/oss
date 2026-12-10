@@ -18,8 +18,7 @@ import com.liferay.portal.kernel.search.generic.WildcardQueryImpl;
  * It is possible to provide only an upper or lower date value.
  * <p>
  * This Facet uses a Wildcard filter to include different sturcture documents.
- *
- * This Facet does NOT search on localized ddmFields.
+  * This Facet does NOT search on localized ddmFields.
  */
 public class DeltaresDdmDateRangeFacet extends BaseFacet {
 
@@ -45,10 +44,11 @@ public class DeltaresDdmDateRangeFacet extends BaseFacet {
         boolean includeUpper = _ddmFieldValueKeywordEndValue != null;
 
         BooleanFilter booleanFilter = new BooleanFilter();
-        QueryFilter queryFilter = new QueryFilter(new WildcardQueryImpl("ddmFieldArray.ddmFieldName", String.format("ddm__keyword__*__%s*", getFieldName())));
+        QueryFilter queryFilter = new QueryFilter(new WildcardQueryImpl("ddmFieldArray.ddmFieldName",
+                String.format("ddm__keyword__*__%s*", getFieldName())));
         booleanFilter.add(queryFilter, BooleanClauseOccur.MUST);
 
-        Filter dateRangeFilter = new DateRangeTermFilter("ddmFieldArray.ddmFieldValueKeyword_String_sortable",
+        Filter dateRangeFilter = new DateRangeTermFilter("ddmFieldArray.ddmFieldValueKeyword",
                 includeLower, includeUpper, _ddmFieldValueKeywordStartValue, _ddmFieldValueKeywordEndValue);
         booleanFilter.add(dateRangeFilter, BooleanClauseOccur.MUST);
 

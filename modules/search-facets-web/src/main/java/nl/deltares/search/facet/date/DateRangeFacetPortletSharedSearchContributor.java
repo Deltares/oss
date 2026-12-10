@@ -15,7 +15,6 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
-import java.util.Optional;
 
 @Component(
         immediate = true,
@@ -45,19 +44,14 @@ public class DateRangeFacetPortletSharedSearchContributor implements PortletShar
 
     private Date getDateValue(PortletSharedSearchSettings portletSharedSearchSettings, String dateField) {
 
-        Optional<String> optional = portletSharedSearchSettings.getParameterOptional(dateField);
-        //check for parameter is in namespace of searchResultsPortlet
         RenderRequest renderRequest = portletSharedSearchSettings.getRenderRequest();
-        String dateValue = optional.orElseGet(() -> (String) FacetUtils.getFromSession(
-                portletSharedSearchSettings.getPortletId(), dateField, renderRequest));
-
+        String dateValue = FacetUtils.getRequestParameter(portletSharedSearchSettings.getPortletId(), dateField, renderRequest);
+        //check for parameter is in namespace of searchResultsPortlet
         if (dateValue == null) {
-            //Update value in session for callendar
-            FacetUtils.removeFromSession("callendar", dateField, renderRequest);
+            dateValue = (String) FacetUtils.getFromSession(portletSharedSearchSettings.getPortletId(), dateField, renderRequest);
+        }
+        if (dateValue == null || dateValue.trim().isEmpty()) {
             return null;
-        } else {
-            //Update value in session for callendar
-            FacetUtils.storeInSession("callendar", dateField, dateValue, renderRequest);
         }
 
         try {
