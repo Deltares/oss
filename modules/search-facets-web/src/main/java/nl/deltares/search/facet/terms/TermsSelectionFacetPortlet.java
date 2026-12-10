@@ -70,7 +70,7 @@ public class TermsSelectionFacetPortlet extends MVCPortlet {
             throw new PortletException(String.format("Could not get picklist for '%s' : %s", picklistExternalIdentifier, e.getMessage()), e);
         }
         renderRequest.setAttribute("id", picklistExternalIdentifier);
-        renderRequest.setAttribute("name", configuration.name());
+        renderRequest.setAttribute("title", configuration.title());
         renderRequest.setAttribute("darkModus", configuration.darkModus());
 
         super.render(renderRequest, renderResponse);

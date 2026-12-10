@@ -8,9 +8,9 @@
         selectionMap = Collections.emptyMap();
     }
     String selection = (String) request.getAttribute("selection");
-    String name = (String) request.getAttribute("name");
-    if (name == null){
-        name = "Select...";
+    String title = (String) request.getAttribute("title");
+    if (title == null){
+        title = "";
     }
     String cssClass = "selection-facet-form";
     String darkModus = (String) request.getAttribute("darkModus");
@@ -35,8 +35,8 @@
     <aui:select
             name='<%= "terms-selection-facet-" + ( id )%>'
             type="select"
-            label=""  value="<%= selection  %>">
-        <aui:option value="" label ="<%=name%>" />
+            label="<%=(title)%>"  value="<%= selection  %>">
+        <aui:option value="" label ="facet.selection-facet.label.select" />
         <% for (String selectionValue : selectionMap.keySet()) { %>
         <aui:option value="<%=selectionValue%>" label ="<%=selectionMap.get(selectionValue)%>" />
         <%}%>

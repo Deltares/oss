@@ -12,7 +12,7 @@
     String termFieldName = "";
     String useWildcard = "false";
     String isDdmField = "";
-    String name = "";
+    String title = "";
     String picklistExternalIdentifier = "";
     String darkModus = "false";
     if (Validator.isNotNull(reg_configuration)){
@@ -21,7 +21,7 @@
         termFieldName = portletPreferences.getValue("termFieldName", reg_configuration.termFieldName());
         useWildcard = portletPreferences.getValue("useWildcard", reg_configuration.useWildcard());
         isDdmField = portletPreferences.getValue("isDdmField", reg_configuration.isDdmField());
-        name = portletPreferences.getValue("name", reg_configuration.name());
+        title = portletPreferences.getValue("title", reg_configuration.title());
         picklistExternalIdentifier = portletPreferences.getValue("picklistExternalIdentifier", reg_configuration.picklistExternalIdentifier());
         darkModus = portletPreferences.getValue("darkModus", reg_configuration.darkModus());
     }
@@ -93,9 +93,9 @@
         </aui:input>
 
         <aui:input
-                label="Name of search filter"
-                name="name"
-                value='<%= name %>'
+                label="Title of search filter"
+                name="title"
+                value='<%= title %>'
         >
         </aui:input>
 

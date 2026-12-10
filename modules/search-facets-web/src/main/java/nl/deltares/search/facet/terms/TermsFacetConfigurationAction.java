@@ -47,7 +47,7 @@ public class TermsFacetConfigurationAction extends DefaultConfigurationAction {
         setPreference(actionRequest, "isDdmField", ParamUtil.getString(actionRequest, "isDdmField"));
         setPreference(actionRequest, "useWildcard",String.valueOf(ParamUtil.getBoolean(actionRequest, "useWildcard")));
         setPreference(actionRequest, "picklistExternalIdentifier", ParamUtil.getString(actionRequest, "picklistExternalIdentifier"));
-        setPreference(actionRequest, "name", ParamUtil.getString(actionRequest, "name"));
+        setPreference(actionRequest, "title", ParamUtil.getString(actionRequest, "title"));
         setPreference(actionRequest, "darkModus",String.valueOf(ParamUtil.getBoolean(actionRequest, "darkModus")));
         super.processAction(portletConfig, actionRequest, actionResponse);
     }
