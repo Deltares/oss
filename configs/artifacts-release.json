@@ -2,13 +2,13 @@
   {
     "groupId" : "nl.deltares",
     "artifactId" : "nl.deltares.dsd.registration.api",
-    "version" : "1.1.1",
+    "version" : "1.1.2",
     "extension" : "jar"
   },
   {
     "groupId" : "nl.deltares",
     "artifactId" : "nl.deltares.dsd.registration.service",
-    "version" : "1.1.1",
+    "version" : "1.1.2",
     "extension" : "jar"
   },
   {
@@ -38,7 +38,7 @@
   {
     "groupId" : "nl.deltares",
     "artifactId" : "nl.deltares.portal.common-utils",
-    "version" : "1.1.48",
+    "version" : "1.1.49",
     "extension" : "jar"
   },
   {
@@ -86,7 +86,7 @@
   {
     "groupId" : "nl.deltares",
     "artifactId" : "nl.deltares.search.facet",
-    "version" : "1.1.13",
+    "version" : "1.1.14",
     "extension" : "jar"
   },
 
