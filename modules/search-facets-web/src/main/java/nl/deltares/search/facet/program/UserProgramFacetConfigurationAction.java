@@ -41,10 +41,7 @@ public class UserProgramFacetConfigurationAction extends DefaultConfigurationAct
     public void processAction(PortletConfig portletConfig, ActionRequest actionRequest, ActionResponse actionResponse)
             throws Exception {
 
-        setPreference(actionRequest, "showRegistrationsMadeForOthers", ParamUtil.getString(actionRequest, "showRegistrationsMadeForOthers"));
-        setPreference(actionRequest, "visible", ParamUtil.getString(actionRequest, "visible"));
-        setPreference(actionRequest, "includedSiteGroupIds", ParamUtil.getString(actionRequest, "includedSiteGroupIds"));
-        setPreference(actionRequest, "excludedSiteGroupIds", ParamUtil.getString(actionRequest, "excludedSiteGroupIds"));
+        setPreference(actionRequest, "showAuthorRegistrations", ParamUtil.getString(actionRequest, "showAuthorRegistrations"));
         super.processAction(portletConfig, actionRequest, actionResponse);
     }
 

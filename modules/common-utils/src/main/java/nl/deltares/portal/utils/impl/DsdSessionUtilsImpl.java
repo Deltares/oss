@@ -399,16 +399,16 @@ public class DsdSessionUtilsImpl implements DsdSessionUtils {
         return registrationsCount > 0;
     }
 
-    public List<Long> getResourceIdsByUserAndGroup(long userId, long groupId) {
+    public List<Long> getResourceIdsByUser(long userId) {
         List<nl.deltares.dsd.registration.model.Registration> dbRegistrations =
-                RegistrationLocalServiceUtil.getRegistrationDataByUserAndGroupId(userId, groupId);
+                RegistrationLocalServiceUtil.getRegistrationDataByUser(userId);
         return dbRegistrations.stream().map(nl.deltares.dsd.registration.model.Registration::getResourcePrimaryKey).collect(Collectors.toList());
     }
 
     @Override
-    public List<Long> getResourceIdsByAuthorAndGroup(long userId, long groupId) {
+    public List<Long> getResourceIdsByAuthor(long authorId) {
         List<nl.deltares.dsd.registration.model.Registration> dbRegistrations =
-                RegistrationLocalServiceUtil.getRegistrationDataByAuthorAndGroupId(userId, groupId);
+                RegistrationLocalServiceUtil.getRegistrationDataByAuthor(authorId);
         return dbRegistrations.stream()
                 .filter(registration -> registration.getUserId() != registration.getRegisteredByUserId())
                 .map(nl.deltares.dsd.registration.model.Registration::getResourcePrimaryKey).collect(Collectors.toList());

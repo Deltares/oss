@@ -2,24 +2,22 @@ package nl.deltares.search.facet.program;
 
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.CompanyModel;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.module.configuration.ConfigurationProvider;
-import com.liferay.portal.kernel.search.facet.Facet;
+import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
+import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchContributor;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchSettings;
-import nl.deltares.portal.model.facet.FacetSelection;
+import nl.deltares.portal.utils.DsdJournalArticleUtils;
 import nl.deltares.portal.utils.DsdSessionUtils;
 import nl.deltares.search.constans.SearchModuleKeys;
-import nl.deltares.search.facet.DeltaresTermFieldValueFacet;
-import nl.deltares.search.facet.DeltaresTermsFieldValueFacet;
-import nl.deltares.search.facet.program.builder.UserProgramFacetBuilder;
-import nl.deltares.search.facet.program.builder.UserProgramFacetFactory;
-import nl.deltares.search.util.FacetUtils;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -33,72 +31,49 @@ public class UserProgramFacetPortletSharedContributor implements PortletSharedSe
     public void contribute(PortletSharedSearchSettings portletSharedSearchSettings) {
 
         ThemeDisplay themeDisplay = portletSharedSearchSettings.getThemeDisplay();
-        String currentPortletId = portletSharedSearchSettings.getPortletId();
-        long userId;
-        long groupId;
-        String selection = (String) FacetUtils.getFromSession(currentPortletId, "user-program-site-selection", portletSharedSearchSettings.getRenderRequest());
-        if (selection == null || selection.isEmpty()) {
-            userId = themeDisplay.getUserId();
-            groupId = themeDisplay.getSiteGroupId();
-            //Copy FacetSelection to the context of the SearchResultsPortlet
-            FacetUtils.removeFromSession(themeDisplay.getPortletDisplay().getId(), "facet-selection", portletSharedSearchSettings.getRenderRequest());
-
-        } else {
-            FacetSelection facetSelection = FacetUtils.getFacetSelection(Long.parseLong(selection), themeDisplay);
-            groupId = facetSelection.getSiteGroupId();
-            userId = facetSelection.getUserId();
-
-            //Copy FacetSelection to the context of the SearchResultsPortlet
-            FacetUtils.storeInSession(themeDisplay.getPortletDisplay().getId(), "facet-selection", facetSelection, portletSharedSearchSettings.getRenderRequest());
-        }
-        try {
-            List<String> entryClassPKs;
-            if (showRegistrationForOthers(portletSharedSearchSettings)) {
-                entryClassPKs = _dsdSessionUtils.getResourceIdsByAuthorAndGroup(userId, groupId)
-                        .stream()
-                        .map(String::valueOf)
-                        .collect(Collectors.toList());
-            } else {
-                entryClassPKs = _dsdSessionUtils.getResourceIdsByUserAndGroup(userId, groupId)
-                        .stream()
-                        .map(String::valueOf)
-                        .collect(Collectors.toList());
-            }
-            portletSharedSearchSettings.addFacet(buildFacet(entryClassPKs, portletSharedSearchSettings));
-        } catch (Exception e) {
-            LOG.debug("Could not get registrations for user [" + userId + "]", e);
-        }
-    }
-
-    private boolean showRegistrationForOthers(PortletSharedSearchSettings portletSharedSearchSettings) {
-
+        User user = themeDisplay.getUser();
+        List<Long> companyIds = CompanyLocalServiceUtil.getCompanies().stream().map(CompanyModel::getCompanyId).collect(Collectors.toList());
+        boolean showAuthorRegistrations;
         try {
             UserProgramFacetConfiguration configuration = _configurationProvider.getPortletInstanceConfiguration(UserProgramFacetConfiguration.class, portletSharedSearchSettings.getThemeDisplay().getLayout(), portletSharedSearchSettings.getPortletId());
-            String showRegistrationsForOthers = configuration.showRegistrationsMadeForOthers();
-            return Boolean.parseBoolean(showRegistrationsForOthers);
+            showAuthorRegistrations = Boolean.parseBoolean(configuration.showAuthorRegistrations());
         } catch (ConfigurationException e) {
-            LOG.warn("Could not find configuration for UserProgramFacetConfiguration", e);
+            throw new RuntimeException(e);
         }
-        return false;
-    }
+        try {
+            List<String> entryClassPKs = new ArrayList<>();
 
-    private Facet buildFacet(List<String> entryClassPKs, PortletSharedSearchSettings portletSharedSearchSettings) {
-        _userProgramFacetFactory.setField("entryClassPK");
+            for (Long companyId : companyIds) {
+                User companyUser = UserLocalServiceUtil.fetchUserByScreenName(companyId, user.getScreenName());
+                if (companyUser == null) {
+                    continue;
+                }
 
-        UserProgramFacetBuilder userProgramFacetBuilder = new UserProgramFacetBuilder(_userProgramFacetFactory);
-        userProgramFacetBuilder.setSearchContext(portletSharedSearchSettings.getSearchContext());
-        userProgramFacetBuilder.setClassPKs(entryClassPKs);
-
-        return userProgramFacetBuilder.build();
+                if (showAuthorRegistrations) {
+                    entryClassPKs.addAll(_dsdSessionUtils.getResourceIdsByAuthor(companyUser.getUserId())
+                            .stream()
+                            .map(String::valueOf)
+                            .collect(Collectors.toList()));
+                } else {
+                    entryClassPKs.addAll(_dsdSessionUtils.getResourceIdsByUser(companyUser.getUserId())
+                            .stream()
+                            .map(String::valueOf)
+                            .collect(Collectors.toList()));
+                }
+            }
+            _dsdJournalArticleUtils.addTermsFacet(portletSharedSearchSettings, "entryClassPK", entryClassPKs.toArray(new String[0]), false);
+        } catch (Exception e) {
+            LOG.debug("Could not get registrations for user [" + user.getEmailAddress() + "]", e);
+        }
     }
 
     @Reference
     private DsdSessionUtils _dsdSessionUtils;
 
-    @Reference
-    private UserProgramFacetFactory _userProgramFacetFactory;
-
     private ConfigurationProvider _configurationProvider;
+
+    @Reference
+    private DsdJournalArticleUtils _dsdJournalArticleUtils;
 
     @Reference
     protected void setConfigurationProvider(ConfigurationProvider configurationProvider) {

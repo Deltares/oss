@@ -410,11 +410,10 @@ public class RegistrationLocalServiceUtil {
 		return getService().getRegistration(registrationId);
 	}
 
-	public static List<Registration> getRegistrationDataByAuthorAndGroupId(
-		long authorId, long groupId) {
+	public static List<Registration> getRegistrationDataByAuthor(
+		long authorId) {
 
-		return getService().getRegistrationDataByAuthorAndGroupId(
-			authorId, groupId);
+		return getService().getRegistrationDataByAuthor(authorId);
 	}
 
 	public static List<Registration> getRegistrationDataByAuthorAndResourceId(
@@ -424,11 +423,8 @@ public class RegistrationLocalServiceUtil {
 			authorId, resourceId);
 	}
 
-	public static List<Registration> getRegistrationDataByUserAndGroupId(
-		long userId, long groupId) {
-
-		return getService().getRegistrationDataByUserAndGroupId(
-			userId, groupId);
+	public static List<Registration> getRegistrationDataByUser(long userId) {
+		return getService().getRegistrationDataByUser(userId);
 	}
 
 	public static List<Registration> getRegistrationDataByUserAndResourceId(
@@ -512,13 +508,6 @@ public class RegistrationLocalServiceUtil {
 			groupId, userId, startTime, endTime);
 	}
 
-	public static List<Registration> getUserEventRegistrations(
-		long groupId, long userId, long eventResourceId) {
-
-		return getService().getUserEventRegistrations(
-			groupId, userId, eventResourceId);
-	}
-
 	public static List<Registration> getUserRegistrations(
 		long groupId, long userId, java.util.Date start, java.util.Date end) {
 
@@ -533,20 +522,6 @@ public class RegistrationLocalServiceUtil {
 
 	public static int getUserRegistrationsCount(long groupId, long userId) {
 		return getService().getUserRegistrationsCount(groupId, userId);
-	}
-
-	public static List<Registration> getUserRegistrationsMadeForOthers(
-		long groupId, long registeredByUserId) {
-
-		return getService().getUserRegistrationsMadeForOthers(
-			groupId, registeredByUserId);
-	}
-
-	public static List<Registration> getUsersRegisteredByOtherUser(
-		long groupId, long otherUserId, long registrationResourceId) {
-
-		return getService().getUsersRegisteredByOtherUser(
-			groupId, otherUserId, registrationResourceId);
 	}
 
 	/**

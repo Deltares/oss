@@ -8,16 +8,10 @@
             (UserProgramFacetConfiguration)
                     renderRequest.getAttribute(UserProgramFacetConfiguration.class.getName());
 
-    String visible = null;
-    String showRegistrationsMadeForOthers = null;
-    String excludedSiteGroupIds = "";
-    String includedSiteGroupIds = "";
+    String showAuthorRegistrations = null;
 
     if (Validator.isNotNull(configuration)){
-        visible = portletPreferences.getValue("visible", configuration.visible());
-        showRegistrationsMadeForOthers = portletPreferences.getValue("showRegistrationsMadeForOthers", configuration.showRegistrationsMadeForOthers());
-        excludedSiteGroupIds = portletPreferences.getValue("excludedSiteGroupIds", configuration.excludedSiteGroupIds());
-        includedSiteGroupIds = portletPreferences.getValue("includedSiteGroupIds", configuration.includedSiteGroupIds());
+        showAuthorRegistrations = portletPreferences.getValue("showAuthorRegistrations", configuration.showAuthorRegistrations());
     }
 %>
 
@@ -45,38 +39,15 @@
     />
 
     <aui:fieldset>
+
         <aui:input
-                name="visible"
-                label="Show portlet"
+                name="showAuthorRegistrations"
+                label="Show Registrations made for collegues"
                 type="checkbox"
-                value='<%= visible %>'
+                value='<%= showAuthorRegistrations %>'
         >
         </aui:input>
 
-        <aui:input
-                name="showRegistrationsMadeForOthers"
-                label="Show My Programs list made for other users"
-                type="checkbox"
-                value='<%= showRegistrationsMadeForOthers %>'
-        >
-        </aui:input>
-
-        <aui:input
-                label="Excluded site group IDs"
-                name="excludedSiteGroupIds"
-                helpMessage="Site group IDs of sites from which to exclude articles. Space separated"
-                value='<%= excludedSiteGroupIds %>'
-        >
-        </aui:input>
-
-
-        <aui:input
-                label="Included site group IDs"
-                name="includedSiteGroupIds"
-                helpMessage="Site group IDs of sites from which to include articles. Space separated"
-                value='<%= includedSiteGroupIds %>'
-        >
-        </aui:input>
     </aui:fieldset>
 
     <aui:button-row>

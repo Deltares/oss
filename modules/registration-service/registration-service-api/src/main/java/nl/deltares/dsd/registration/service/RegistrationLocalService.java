@@ -336,16 +336,14 @@ public interface RegistrationLocalService
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Registration> getRegistrationDataByAuthorAndGroupId(
-		long authorId, long groupId);
+	public List<Registration> getRegistrationDataByAuthor(long authorId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Registration> getRegistrationDataByAuthorAndResourceId(
 		long authorId, long resourceId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Registration> getRegistrationDataByUserAndGroupId(
-		long userId, long groupId);
+	public List<Registration> getRegistrationDataByUser(long userId);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Registration> getRegistrationDataByUserAndResourceId(
@@ -405,10 +403,6 @@ public interface RegistrationLocalService
 		long groupId, long userId, Date startTime, Date endTime);
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Registration> getUserEventRegistrations(
-		long groupId, long userId, long eventResourceId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<Registration> getUserRegistrations(
 		long groupId, long userId, Date start, Date end);
 
@@ -418,14 +412,6 @@ public interface RegistrationLocalService
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getUserRegistrationsCount(long groupId, long userId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Registration> getUserRegistrationsMadeForOthers(
-		long groupId, long registeredByUserId);
-
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public List<Registration> getUsersRegisteredByOtherUser(
-		long groupId, long otherUserId, long registrationResourceId);
 
 	/**
 	 * Updates the registration in the database or adds it if it does not yet exist. Also notifies the appropriate model listeners.

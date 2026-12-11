@@ -464,10 +464,9 @@ public class RegistrationLocalServiceWrapper
 
 	@Override
 	public java.util.List<nl.deltares.dsd.registration.model.Registration>
-		getRegistrationDataByAuthorAndGroupId(long authorId, long groupId) {
+		getRegistrationDataByAuthor(long authorId) {
 
-		return _registrationLocalService.getRegistrationDataByAuthorAndGroupId(
-			authorId, groupId);
+		return _registrationLocalService.getRegistrationDataByAuthor(authorId);
 	}
 
 	@Override
@@ -481,10 +480,9 @@ public class RegistrationLocalServiceWrapper
 
 	@Override
 	public java.util.List<nl.deltares.dsd.registration.model.Registration>
-		getRegistrationDataByUserAndGroupId(long userId, long groupId) {
+		getRegistrationDataByUser(long userId) {
 
-		return _registrationLocalService.getRegistrationDataByUserAndGroupId(
-			userId, groupId);
+		return _registrationLocalService.getRegistrationDataByUser(userId);
 	}
 
 	@Override
@@ -589,15 +587,6 @@ public class RegistrationLocalServiceWrapper
 
 	@Override
 	public java.util.List<nl.deltares.dsd.registration.model.Registration>
-		getUserEventRegistrations(
-			long groupId, long userId, long eventResourceId) {
-
-		return _registrationLocalService.getUserEventRegistrations(
-			groupId, userId, eventResourceId);
-	}
-
-	@Override
-	public java.util.List<nl.deltares.dsd.registration.model.Registration>
 		getUserRegistrations(
 			long groupId, long userId, java.util.Date start,
 			java.util.Date end) {
@@ -618,24 +607,6 @@ public class RegistrationLocalServiceWrapper
 	public int getUserRegistrationsCount(long groupId, long userId) {
 		return _registrationLocalService.getUserRegistrationsCount(
 			groupId, userId);
-	}
-
-	@Override
-	public java.util.List<nl.deltares.dsd.registration.model.Registration>
-		getUserRegistrationsMadeForOthers(
-			long groupId, long registeredByUserId) {
-
-		return _registrationLocalService.getUserRegistrationsMadeForOthers(
-			groupId, registeredByUserId);
-	}
-
-	@Override
-	public java.util.List<nl.deltares.dsd.registration.model.Registration>
-		getUsersRegisteredByOtherUser(
-			long groupId, long otherUserId, long registrationResourceId) {
-
-		return _registrationLocalService.getUsersRegisteredByOtherUser(
-			groupId, otherUserId, registrationResourceId);
 	}
 
 	/**

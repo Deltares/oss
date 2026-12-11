@@ -303,10 +303,6 @@ public class RegistrationLocalServiceImpl
         return registrationDates;
     }
 
-    public List<Registration> getUserEventRegistrations(long groupId, long userId, long eventResourceId) {
-        return RegistrationUtil.findByUserEventRegistrations(groupId, userId, eventResourceId);
-    }
-
     public List<Registration> getEventRegistrations(long groupId, long eventResourceId) {
         return RegistrationUtil.findByEventRegistrations(groupId, eventResourceId);
     }
@@ -346,21 +342,19 @@ public class RegistrationLocalServiceImpl
 
     }
 
-    public List<Registration> getRegistrationDataByUserAndGroupId(long userId, long groupId) {
+    public List<Registration> getRegistrationDataByUser(long userId) {
 
         Criterion checkRegisteredByUserId = PropertyFactoryUtil.forName("userId").eq(userId);
-        Criterion checkGroupId = PropertyFactoryUtil.forName("groupId").eq(groupId);
         DynamicQuery query = DynamicQueryFactoryUtil.forClass(Registration.class,
-                getClass().getClassLoader()).add(checkRegisteredByUserId).add(checkGroupId);
+                getClass().getClassLoader()).add(checkRegisteredByUserId);
         return RegistrationUtil.findWithDynamicQuery(query);
     }
 
-    public List<Registration> getRegistrationDataByAuthorAndGroupId(long authorId, long groupId) {
+    public List<Registration> getRegistrationDataByAuthor(long authorId) {
 
         Criterion checkRegisteredByUserId = PropertyFactoryUtil.forName("registeredByUserId").eq(authorId);
-        Criterion checkGroupId = PropertyFactoryUtil.forName("groupId").eq(groupId);
         DynamicQuery query = DynamicQueryFactoryUtil.forClass(Registration.class,
-                getClass().getClassLoader()).add(checkRegisteredByUserId).add(checkGroupId);
+                getClass().getClassLoader()).add(checkRegisteredByUserId);
         return RegistrationUtil.findWithDynamicQuery(query);
     }
 
@@ -379,20 +373,6 @@ public class RegistrationLocalServiceImpl
         Criterion checkRegistrationId = PropertyFactoryUtil.forName("resourcePrimaryKey").eq(resourceId);
         DynamicQuery query = DynamicQueryFactoryUtil.forClass(Registration.class,
                 getClass().getClassLoader()).add(checkRegisteredByUserId).add(checkRegistrationId);
-        return RegistrationUtil.findWithDynamicQuery(query);
-    }
-    public List<Registration> getUserRegistrationsMadeForOthers(
-            long groupId, long registeredByUserId) {
-        return RegistrationUtil.findByUserRegistrationsRegisteredByMe(groupId, registeredByUserId);
-    }
-
-    public List<Registration> getUsersRegisteredByOtherUser(long groupId, long otherUserId, long registrationResourceId) {
-
-        Criterion checkGroupId = PropertyFactoryUtil.forName("groupId").eq(groupId);
-        Criterion checkRegisteredByUserId = PropertyFactoryUtil.forName("registeredByUserId").eq(otherUserId);
-        Criterion checkRegistrationId = PropertyFactoryUtil.forName("resourcePrimaryKey").eq(registrationResourceId);
-        DynamicQuery query = DynamicQueryFactoryUtil.forClass(Registration.class,
-                getClass().getClassLoader()).add(checkGroupId).add(checkGroupId).add(checkRegisteredByUserId).add(checkRegistrationId);
         return RegistrationUtil.findWithDynamicQuery(query);
     }
 
