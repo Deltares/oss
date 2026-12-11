@@ -17,6 +17,9 @@ public class SearchModuleKeys {
     public static final String CHECKBOX_FACET_PORTLET =
             "nl_deltares_search_facet_checkbox_CheckboxFacetPortlet";
 
+    public static final String SWITCH_FACET_PORTLET =
+            "nl_deltares_search_facet_checkbox_SwitchFacetPortlet";
+
     public static final String REGISTRATION_FACET_PORTLET =
             "nl_deltares_search_facet_registration_RegistrationFacetPortlet";
 

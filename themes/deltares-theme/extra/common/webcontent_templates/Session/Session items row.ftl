@@ -14,10 +14,18 @@
 <#if session.getEventId() gt 0 >
     <#assign event = dsdParserUtils.getEvent(groupId, session.getEventId()?string, themeDisplay.getLocale()) />
     <#assign location = event.getEventLocation() />
-    <#assign locationString><#if location.isOnline() >${location.getTitle()}<#else>${location.getCity()}, ${location.getCountry()}</#if></#assign>
+    <#if location??>
+        <#assign locationString><#if location.isOnline() >${location.getTitle()}<#else>${location.getCity()}, ${location.getCountry()}</#if></#assign>
+    <#else>
+        <#assign locationString = "" />
+    </#if>
 <#else>
     <#assign location = session.getRoom() />
-    <#assign locationString = location.getTitle() />
+    <#if location??>
+        <#assign locationString = location.getTitle() />
+    <#else>
+        <#assign locationString = "" />
+    </#if>
 </#if>
 <#assign viewURL = displayContext.getViewURL(session) />
 <#assign entryTitle = displayContext.getTitle() />
