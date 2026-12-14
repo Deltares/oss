@@ -45,24 +45,32 @@
             <#else>
                 ${languageUtil.get(locale, "dsd.theme.session.free")}
             </#if>
-            <#if showButtons >
-                <#assign registrationDatas = dsdSessionUtils.getRegistrationDataByAuthorAndResourceId(
-                displayContext.getScopeUserId(), registration.getResourceId()) />
-                <span class="d-block" style="float:right">
-                    <table >
-                        <#list registrationDatas as registrationData>
-                        <tr><td>
-                            <a href="${displayContext.getUnregisterURL(renderRequest, registrationData.getUserId(),
-                            displayContext.getConfiguredRegistrationFormId(),  "/submit/unregister/form") }" class="btn-lg btn-primary" role="button" aria-pressed="true" style="color:#fff">
+            <#assign registrationDatas = dsdSessionUtils.getRegistrationDataByAuthorAndResourceId(
+            displayContext.getScopeUserId(), registration.getResourceId()) />
+            <span class="d-block" style="float:right">
+              <table >
+                <#list registrationDatas as registrationData>
+
+                    <#if showButtons >
+                        <#assign href = displayContext.getUnregisterURL(renderRequest, registrationData.getUserId(),
+                        displayContext.getConfiguredRegistrationFormId(),  "/submit/unregister/form") />
+                        <#assign disabledClass = "" />
+                    <#else>
+                        <#assign href="#" />
+                        <#assign disabledClass = "disabled" />
+                    </#if>
+                    <tr>
+										 <td>
+                       <a href="${ href }" class="btn-lg btn-primary ${disabledClass}" role="button" aria-pressed="true" style="color:#fff">
                                 ${languageUtil.get(locale, "registrationform.unregister")}
                                 &nbsp;
                                 ${registrationData.getUserFullName()}
-                            </a>
-                        </td></tr>
-                        </#list>
-                    </table>
-                </span>
-            </#if>
+                       </a>
+                     </td>
+									</tr>
+                </#list>
+              </table>
+            </span>
         </div>
         <#if cancellationExceeded >
             <div>
