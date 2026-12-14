@@ -36,7 +36,7 @@
 <%@ page import="nl.deltares.forms.util.DeltaresCheckoutStep" %>
 <%@ page import="nl.deltares.portal.model.impl.Registration" %>
 <%@ page import="nl.deltares.forms.internal.*" %>
-<%@ page import="nl.deltares.portal.model.subscriptions.SubscriptionSelection" %>
+<%@ page import="nl.deltares.portal.model.newsletters.NewsletterSelection" %>
 <%@ page import="nl.deltares.portal.constants.OssConstants" %>
 
 <%@ page import="java.util.Collections" %>

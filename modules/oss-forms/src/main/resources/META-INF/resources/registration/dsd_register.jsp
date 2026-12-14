@@ -18,7 +18,7 @@
 <%@ page import="nl.deltares.portal.model.impl.Event" %>
 <%@ page import="java.util.List" %>
 <%@ page import="java.util.Map" %>
-<%@ page import="nl.deltares.portal.model.subscriptions.SubscriptionSelection" %>
+<%@ page import="nl.deltares.portal.model.newsletters.NewsletterSelection" %>
 <%@ page import="com.liferay.portal.kernel.exception.PortalException" %>
 <%@ page import="nl.deltares.portal.utils.*" %>
 <%@ page import="java.util.Iterator" %>
@@ -38,7 +38,7 @@
     String contactURL = (String) renderRequest.getAttribute(OssConfigurationConstants.DSD_SITE_CONFIG_CONTACT_URL);
     String action = ParamUtil.getString(renderRequest, "action");
     DsdParserUtils dsdParserUtils = (DsdParserUtils) request.getAttribute("dsdParserUtils");
-    final List<SubscriptionSelection>  subscriptionSelections = (List) request.getAttribute("subscriptionSelection");
+    final List<NewsletterSelection> newsletterSelections = (List) request.getAttribute("newsletterSelection");
     Event event = null;
     try {
         event = dsdParserUtils.getEvent(themeDisplay.getScopeGroupId(), String.valueOf(request.getAttribute("eventId")), themeDisplay.getLocale());

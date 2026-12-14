@@ -21,7 +21,7 @@ import nl.deltares.portal.configuration.DownloadSiteConfiguration;
 import nl.deltares.portal.constants.OssConstants;
 import nl.deltares.portal.model.impl.Download;
 import nl.deltares.portal.model.impl.Terms;
-import nl.deltares.portal.model.subscriptions.SubscriptionSelection;
+import nl.deltares.portal.model.newsletters.NewsletterSelection;
 import nl.deltares.portal.utils.*;
 import nl.deltares.tasks.DataRequest;
 import nl.deltares.tasks.DataRequestManager;
@@ -194,12 +194,12 @@ public class SubmitDownloadActionCommand extends BaseMVCActionCommand {
     private boolean updateSubscriptions(ActionRequest actionRequest, User user) {
 
         try {
-            List<SubscriptionSelection> subscriptions = subscriptionUtils.getSubscriptions(null);
-            for (SubscriptionSelection subscription : subscriptions) {
+            List<NewsletterSelection> subscriptions = subscriptionUtils.getNewsletters(null);
+            for (NewsletterSelection subscription : subscriptions) {
                 final String selected = ParamUtil.getString(actionRequest, "subscription-" + subscription.getId());
                 subscription.setSelected(Boolean.parseBoolean(selected));
             }
-            subscriptionUtils.updateSubscriptions(user, subscriptions);
+            subscriptionUtils.updateNewsletters(user, subscriptions);
             return true;
 
         } catch (Exception e) {
@@ -349,7 +349,7 @@ public class SubmitDownloadActionCommand extends BaseMVCActionCommand {
     }
 
     @Reference
-    private EmailSubscriptionUtils subscriptionUtils;
+    private NewslettersUtils subscriptionUtils;
 
     @Reference
     private KeycloakUtils keycloakUtils;

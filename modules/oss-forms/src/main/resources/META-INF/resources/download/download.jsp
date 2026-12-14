@@ -9,11 +9,12 @@
 <%@ page import="com.liferay.portal.kernel.util.ParamUtil" %>
 <%@ page import="nl.deltares.portal.utils.KeycloakUtils" %>
 <%@ page import="java.util.Map" %>
-<%@ page import="nl.deltares.portal.model.subscriptions.SubscriptionSelection" %>
+<%@ page import="nl.deltares.portal.model.newsletters.NewsletterSelection" %>
 <%@ page import="nl.deltares.portal.model.impl.Terms" %>
 <%@ page import="nl.deltares.portal.model.impl.Download" %>
 <%@ page import="java.util.List" %>
 <%@ page import="nl.deltares.portal.utils.DownloadUtils" %>
+<%@ page import="nl.deltares.portal.model.newsletters.NewsletterSelection" %>
 
 <liferay-theme:defineObjects />
 
@@ -31,7 +32,7 @@
     String action = ParamUtil.getString(renderRequest, "action");
     String ddmTemplateKey = (String) request.getAttribute("ddmTemplateKey");
     List<Download> downloads = (List<Download>) request.getAttribute("downloads");
-    List<SubscriptionSelection> subscriptionSelections = (List<SubscriptionSelection>) request.getAttribute("subscriptionSelections");
+    List<NewsletterSelection> newsletterSelections = (List<NewsletterSelection>) request.getAttribute("newsletterSelections");
     final List<Terms> terms = (List) renderRequest.getAttribute("terms");
 
     boolean showLockTypes = (boolean) renderRequest.getAttribute("showLockTypes");

@@ -11,8 +11,8 @@ import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.util.PropsUtil;
 import nl.deltares.portal.configuration.SiteMapConfiguration;
-import nl.deltares.portal.model.subscriptions.SubscriptionSelection;
-import nl.deltares.portal.utils.EmailSubscriptionUtils;
+import nl.deltares.portal.model.newsletters.NewsletterSelection;
+import nl.deltares.portal.utils.NewslettersUtils;
 import nl.deltares.portal.utils.JsonContentUtils;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -30,9 +30,9 @@ import static nl.deltares.portal.utils.HttpClientUtils.readAll;
 
 @Component(
         immediate = true,
-        service = EmailSubscriptionUtils.class
+        service = NewslettersUtils.class
 )
-public class BrevoUtilsImpl implements EmailSubscriptionUtils {
+public class BrevoUtilsImpl implements NewslettersUtils {
 
     private static final Log LOG = LogFactoryUtil.getLog(BrevoUtilsImpl.class);
 
@@ -51,25 +51,25 @@ public class BrevoUtilsImpl implements EmailSubscriptionUtils {
     }
 
     @Override
-    public List<SubscriptionSelection> getSubscriptions(String emailAddress) throws IOException {
+    public List<NewsletterSelection> getNewsletters(String emailAddress) throws IOException {
 
         HashMap<String, String> headers = new HashMap<>();
         headers.put("Content-Type", "application/json");
         headers.put(API_NAME, PropsUtil.get(API_KEY));
 
-        List<SubscriptionSelection> subscriptions;
+        List<NewsletterSelection> newsletterSelections;
         if (showConsentGroups()){
-            subscriptions = getAvailableConsentGroups(headers);
+            newsletterSelections = getAvailableConsentGroups(headers);
         } else {
-            subscriptions = getAvailableSubscriptions(headers);
+            newsletterSelections = getAvailableNewsletters(headers);
         }
 
-        if (emailAddress != null) setUserSubscriptionSelection(emailAddress, subscriptions);
-        return subscriptions;
+        if (emailAddress != null) setNewsletterSelection(emailAddress, newsletterSelections);
+        return newsletterSelections;
     }
 
     @Override
-    public void updateSubscriptions(User user, List<SubscriptionSelection> subscriptions) throws Exception {
+    public void updateNewsletters(User user, List<NewsletterSelection> subscriptions) throws Exception {
         JSONObject contactInfo = getContactInfo(user.getEmailAddress());
         if (contactInfo == null) {
             contactInfo = createContact(user);
@@ -78,13 +78,13 @@ public class BrevoUtilsImpl implements EmailSubscriptionUtils {
         if (showConsentGroups()) {
             updateConsentGroups(contactInfo, subscriptions);
         } else {
-            updateSubscriptions(contactInfo, subscriptions);
+            updateNewsletters(contactInfo, subscriptions);
         }
 
     }
 
-    private List<SubscriptionSelection> getAvailableConsentGroups(HashMap<String, String> headers){
-        List<SubscriptionSelection> consentGroups = new ArrayList<>();
+    private List<NewsletterSelection> getAvailableConsentGroups(HashMap<String, String> headers){
+        List<NewsletterSelection> consentGroups = new ArrayList<>();
         //open connection
         try {
             HttpURLConnection connection = getConnection(getBaseApiPath() + "contacts/consent-groups?limit=50",
@@ -95,7 +95,7 @@ public class BrevoUtilsImpl implements EmailSubscriptionUtils {
             final JSONArray lists = jsonObject.getJSONArray("consentGroups");
             for (int i = 0; i < lists.length(); i++) {
                 final JSONObject list = lists.getJSONObject(i);
-                SubscriptionSelection subscription = new SubscriptionSelection(
+                NewsletterSelection subscription = new NewsletterSelection(
                         list.getString("id"),
                         list.getString("name"),
                         list.getString("description"), true);
@@ -108,10 +108,10 @@ public class BrevoUtilsImpl implements EmailSubscriptionUtils {
         return consentGroups;
     }
 
-    private List<SubscriptionSelection> getAvailableSubscriptions(HashMap<String, String> headers) throws IOException {
+    private List<NewsletterSelection> getAvailableNewsletters(HashMap<String, String> headers) throws IOException {
 
         final int[] folderIds = getFolderIds();
-        List<SubscriptionSelection> subscriptions = new ArrayList<>();
+        List<NewsletterSelection> newsletters = new ArrayList<>();
         for (int folderId : folderIds) {
             //open connection
             HttpURLConnection connection = getConnection(getBaseApiPath() + "contacts/folders/" + folderId + "/lists?limit=50",
@@ -123,19 +123,19 @@ public class BrevoUtilsImpl implements EmailSubscriptionUtils {
                 final JSONArray lists = jsonObject.getJSONArray("lists");
                 for (int i = 0; i < lists.length(); i++) {
                     final JSONObject list = lists.getJSONObject(i);
-                    SubscriptionSelection subscription = new SubscriptionSelection(list.getString("id"), list.getString("name"));
+                    NewsletterSelection subscription = new NewsletterSelection(list.getString("id"), list.getString("name"));
                     subscription.setSelected(false);
-                    subscriptions.add(subscription);
+                    newsletters.add(subscription);
                 }
             } catch (JSONException e) {
                 LOG.warn(String.format("Failed to parse lists from response for folder  %s : %s", Arrays.toString(folderIds), e.getMessage()));
             }
 
         }
-        return subscriptions;
+        return newsletters;
     }
 
-    private void updateConsentGroups(JSONObject contactInfo, List<SubscriptionSelection> consentGroups) throws IOException {
+    private void updateConsentGroups(JSONObject contactInfo, List<NewsletterSelection> consentGroups) throws IOException {
         JSONObject unlinkGroupObject = JSONFactoryUtil.createJSONObject();
         JSONArray unlinkGroupIds = JSONFactoryUtil.createJSONArray();
         unlinkGroupObject.put("email", unlinkGroupIds);
@@ -145,7 +145,7 @@ public class BrevoUtilsImpl implements EmailSubscriptionUtils {
         contactInfo.put("unlinkConsentGroupIds", unlinkGroupObject);
         contactInfo.put("consentGroupIds", lingGroupObject);
 
-        for (SubscriptionSelection consentGroup : consentGroups) {
+        for (NewsletterSelection consentGroup : consentGroups) {
             int id = Integer.parseInt(consentGroup.getId());
             if (consentGroup.isSelected()){
                 lingGroupIds.put(id);
@@ -156,19 +156,19 @@ public class BrevoUtilsImpl implements EmailSubscriptionUtils {
         updateContact(contactInfo);
     }
 
-    private void updateSubscriptions(JSONObject contactInfo, List<SubscriptionSelection> subscriptions) throws IOException {
+    private void updateNewsletters(JSONObject contactInfo, List<NewsletterSelection> subscriptions) throws IOException {
 
         JSONArray linkListIds = JSONFactoryUtil.createJSONArray();
         contactInfo.put("listIds", linkListIds);
         JSONArray unlinkListIds = JSONFactoryUtil.createJSONArray();
         contactInfo.put("unlinkListIds", unlinkListIds);
 
-        for (SubscriptionSelection subscription : subscriptions) {
+        for (NewsletterSelection subscription : subscriptions) {
             int id;
             try {
                 id = Integer.parseInt(subscription.getId());
             } catch (NumberFormatException e) {
-                LOG.warn(String.format("Invalid subscription id %s: %s", subscription.getId(), e.getMessage()));
+                LOG.warn(String.format("Invalid newletter id %s: %s", subscription.getId(), e.getMessage()));
                 continue;
             }
             if (subscription.isSelected()){
@@ -189,21 +189,21 @@ public class BrevoUtilsImpl implements EmailSubscriptionUtils {
             return false;
         }
     }
-    private boolean isSubscriptionInList(String subscriptionId, JSONArray listIds) {
+    private boolean isNewsletterInList(String newsletterId, JSONArray listIds) {
         if (listIds == null) return false;
         for (int i = 0; i < listIds.length(); i++) {
-            if (subscriptionId.equals(listIds.getString(i))) {
+            if (newsletterId.equals(listIds.getString(i))) {
                 return true;
             }
         }
         return false;
     }
 
-    private boolean isSubscriptionInConsentGroups(String subscriptionId, JSONArray consentGroupIds) {
+    private boolean isSubscriptionInConsentGroups(String newsletterId, JSONArray consentGroupIds) {
         if (consentGroupIds == null) return false;
         for (int i = 0; i < consentGroupIds.length(); i++) {
             JSONObject consentGroup = consentGroupIds.getJSONObject(i);
-            if (subscriptionId.equals(consentGroup.getString("id")) &&
+            if (newsletterId.equals(consentGroup.getString("id")) &&
                     consentGroup.getString("status").equals("subscribed")) {
                 return true;
             }
@@ -227,7 +227,7 @@ public class BrevoUtilsImpl implements EmailSubscriptionUtils {
         return folderIds;
     }
 
-    private void setUserSubscriptionSelection(String email, List<SubscriptionSelection> allSubscriptions) throws IOException {
+    private void setNewsletterSelection(String email, List<NewsletterSelection> allNewsletters) throws IOException {
 
         final JSONObject contactInfo = getContactInfo(email);
         if (contactInfo == null) return;
@@ -235,7 +235,7 @@ public class BrevoUtilsImpl implements EmailSubscriptionUtils {
         final JSONArray listIds = contactInfo.getJSONArray("listIds");
         final JSONArray consentGroups = contactInfo.getJSONArray("consentGroups");
 
-        allSubscriptions.forEach(subscription -> {
+        allNewsletters.forEach(subscription -> {
 
             if (subscription.isConsentGroup()){
                 subscription.setSelected(
@@ -243,7 +243,7 @@ public class BrevoUtilsImpl implements EmailSubscriptionUtils {
                 );
             } else {
                 subscription.setSelected(
-                        isSubscriptionInList(subscription.getId(), listIds)
+                        isNewsletterInList(subscription.getId(), listIds)
                 );
             }
         });

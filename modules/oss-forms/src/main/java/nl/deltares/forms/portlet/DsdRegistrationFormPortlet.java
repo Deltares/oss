@@ -13,7 +13,7 @@ import com.liferay.portal.kernel.util.WebKeys;
 import nl.deltares.portal.configuration.DSDSiteConfiguration;
 import nl.deltares.portal.constants.OssConfigurationConstants;
 import nl.deltares.portal.constants.OssConstants;
-import nl.deltares.portal.model.subscriptions.SubscriptionSelection;
+import nl.deltares.portal.model.newsletters.NewsletterSelection;
 import nl.deltares.portal.utils.*;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -55,7 +55,7 @@ public class DsdRegistrationFormPortlet extends MVCPortlet {
 	private KeycloakUtils keycloakUtils;
 
 	@Reference
-	private EmailSubscriptionUtils subscriptionUtils;
+	private NewslettersUtils subscriptionUtils;
 
 	@Reference
 	private DsdParserUtils dsdParserUtils;
@@ -88,9 +88,9 @@ public class DsdRegistrationFormPortlet extends MVCPortlet {
 				request.setAttribute(OssConfigurationConstants.DSD_SITE_CONFIG_PRIVACY_URL, dsdConfig.privacyURL());
 				request.setAttribute(OssConfigurationConstants.DSD_SITE_CONFIG_CONTACT_URL, dsdConfig.contactURL());
 				request.setAttribute("eventId", dsdConfig.eventId());
-				List<SubscriptionSelection> subscriptionSelection = getSubscriptionSelection(user.getEmailAddress());
-				request.setAttribute("subscriptionSelection", subscriptionSelection);
-				request.setAttribute("subscribed", !subscriptionSelection.isEmpty());
+				List<NewsletterSelection> newsletterSelection = getSubscriptionSelection(user.getEmailAddress());
+				request.setAttribute("subscriptionSelection", newsletterSelection);
+				request.setAttribute("subscribed", !newsletterSelection.isEmpty());
 			} catch (Exception e) {
 				LOG.warn("Error getting DSDSiteConfiguration: " + e.getMessage());
 				request.setAttribute("subscribed", false);
@@ -134,9 +134,9 @@ public class DsdRegistrationFormPortlet extends MVCPortlet {
 		}
 	}
 
-	private List<SubscriptionSelection> getSubscriptionSelection(String email) {
+	private List<NewsletterSelection> getSubscriptionSelection(String email) {
 		try {
-			return subscriptionUtils.getSubscriptions(email);
+			return subscriptionUtils.getNewsletters(email);
 		} catch (Exception e) {
 			return Collections.emptyList();
 		}

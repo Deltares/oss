@@ -106,3 +106,24 @@
 .float-right {
   float: right;
 }
+.newsletter-table {
+
+  background-color: #ffffff;
+  h1 {
+    font-size: 24px;
+    font-weight: 300;
+  }
+}
+.toggle-switch-check ~ .toggle-switch-bar::after{
+  border-radius: 12px;
+}
+.toggle-switch-check ~ .toggle-switch-bar::before{
+  border-radius: 12px;
+}
+
+.toggle-switch-check:checked ~ .toggle-switch-bar::after{
+  border-radius: 12px;
+}
+.toggle-switch-check:checked ~ .toggle-switch-bar::before{
+  border-radius: 12px;
+}

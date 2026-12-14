@@ -1,6 +1,6 @@
 package nl.deltares.model;
 
-import nl.deltares.portal.model.subscriptions.SubscriptionSelection;
+import nl.deltares.portal.model.newsletters.NewsletterSelection;
 
 import java.io.Serializable;
 import java.util.List;
@@ -11,7 +11,7 @@ public class RegistrationFormContext implements Serializable {
     private BillingInfo billingInfo;
     private BadgeInfo badgeInfo;
     private RegistrationsInfo registrationsInfo;
-    private List<SubscriptionSelection> subscriptions;
+    private List<NewsletterSelection> newsletters;
 
     public AccountInfo getAccountInfo() {
         return accountInfo;
@@ -45,11 +45,11 @@ public class RegistrationFormContext implements Serializable {
         this.registrationsInfo = registrationsInfo;
     }
 
-    public List<SubscriptionSelection> getSubscriptions() {
-        return subscriptions;
+    public List<NewsletterSelection> getNewsletters() {
+        return newsletters;
     }
 
-    public void setSubscriptions(List<SubscriptionSelection> subscriptions) {
-        this.subscriptions = subscriptions;
+    public void setNewsletters(List<NewsletterSelection> subscriptions) {
+        this.newsletters = subscriptions;
     }
 }

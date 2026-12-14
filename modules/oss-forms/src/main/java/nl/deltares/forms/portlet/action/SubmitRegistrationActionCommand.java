@@ -22,7 +22,7 @@ import nl.deltares.portal.constants.OssConfigurationConstants;
 import nl.deltares.portal.constants.OssConstants;
 import nl.deltares.portal.model.impl.Event;
 import nl.deltares.portal.model.impl.Registration;
-import nl.deltares.portal.model.subscriptions.SubscriptionSelection;
+import nl.deltares.portal.model.newsletters.NewsletterSelection;
 import nl.deltares.portal.utils.*;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -260,12 +260,12 @@ public class SubmitRegistrationActionCommand extends BaseMVCActionCommand {
     private void updateSubscriptions(ActionRequest actionRequest, User user) {
 
         try {
-            List<SubscriptionSelection> subscriptions = subscriptionUtils.getSubscriptions(null);
-            for (SubscriptionSelection subscription : subscriptions) {
+            List<NewsletterSelection> subscriptions = subscriptionUtils.getNewsletters(null);
+            for (NewsletterSelection subscription : subscriptions) {
                 final String selected = ParamUtil.getString(actionRequest, "subscription-" + subscription.getId());
                 subscription.setSelected(Boolean.parseBoolean(selected));
             }
-            subscriptionUtils.updateSubscriptions(user, subscriptions);
+            subscriptionUtils.updateNewsletters(user, subscriptions);
 
         } catch (Exception e) {
             LOG.warn(String.format("Failed to subscribe user %s: %s", user.getEmailAddress(), e.getMessage()));
@@ -465,7 +465,7 @@ public class SubmitRegistrationActionCommand extends BaseMVCActionCommand {
     private KeycloakUtils keycloakUtils;
 
     @Reference
-    private EmailSubscriptionUtils subscriptionUtils;
+    private NewslettersUtils subscriptionUtils;
 
     @Reference
     private DsdParserUtils dsdParserUtils;

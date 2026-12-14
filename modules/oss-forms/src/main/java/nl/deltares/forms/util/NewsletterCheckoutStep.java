@@ -7,8 +7,8 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Portal;
 import nl.deltares.forms.constants.CheckoutWebKeys;
 import nl.deltares.forms.exception.RegistrationFormException;
-import nl.deltares.forms.internal.SubscriptionsDisplayContext;
-import nl.deltares.portal.utils.EmailSubscriptionUtils;
+import nl.deltares.forms.internal.NewslettersDisplayContext;
+import nl.deltares.portal.utils.NewslettersUtils;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -20,14 +20,14 @@ import java.util.Collections;
 
 @Component(
         property = {
-                "checkout.step.name=" + SubscriptionsCheckoutStep.NAME,
+                "checkout.step.name=" + NewsletterCheckoutStep.NAME,
                 "checkout.step.order:Integer=20"
         },
         service = DeltaresCheckoutStep.class
 )
-public class SubscriptionsCheckoutStep extends BaseCheckoutStep {
+public class NewsletterCheckoutStep extends BaseCheckoutStep {
 
-    public static final String NAME = "subscription-info";
+    public static final String NAME = "newsletter-info";
 
     @Override
     public String getName() {
@@ -41,10 +41,10 @@ public class SubscriptionsCheckoutStep extends BaseCheckoutStep {
         CPRequestHelper cpRequestHelper = new CPRequestHelper(httpServletRequest);
         ThemeDisplay _themeDisplay = cpRequestHelper.getThemeDisplay();
 
-        SubscriptionsDisplayContext _subscriptionsDisplayContext = new SubscriptionsDisplayContext(
-                _themeDisplay.getUser(), _subscriptionUtil);
+        NewslettersDisplayContext _newslettersDisplayContext = new NewslettersDisplayContext(
+                _themeDisplay.getUser(), _newslettersUtil);
         try {
-            _subscriptionsDisplayContext.storeSubscriptionInfo(httpServletRequest);
+            _newslettersDisplayContext.storeNewsletterInfo(httpServletRequest);
         } catch (Exception e) {
             SessionErrors.add(httpServletRequest, RegistrationFormException.class,
                     Collections.singletonList(new RegistrationFormException(e.getMessage())));
@@ -56,13 +56,13 @@ public class SubscriptionsCheckoutStep extends BaseCheckoutStep {
 
         CPRequestHelper cpRequestHelper = new CPRequestHelper(httpServletRequest);
         ThemeDisplay _themeDisplay = cpRequestHelper.getThemeDisplay();
-        SubscriptionsDisplayContext _subscriptionsDisplayContext = new SubscriptionsDisplayContext(
-                _themeDisplay.getUser(), _subscriptionUtil);
-        httpServletRequest.setAttribute(CheckoutWebKeys.CHECKOUT_STEP_DISPLAY_CONTEXT, _subscriptionsDisplayContext);
+        NewslettersDisplayContext _newslettersDisplayContext = new NewslettersDisplayContext(
+                _themeDisplay.getUser(), _newslettersUtil);
+        httpServletRequest.setAttribute(CheckoutWebKeys.CHECKOUT_STEP_DISPLAY_CONTEXT, _newslettersDisplayContext);
 
         _jspRenderer.renderJSP(
                 httpServletRequest, httpServletResponse,
-                "/registration2.0/subscription-info.jsp");
+                "/registration2.0/newletter-info.jsp");
     }
 
     @Reference
@@ -72,6 +72,6 @@ public class SubscriptionsCheckoutStep extends BaseCheckoutStep {
     private JSPRenderer _jspRenderer;
 
     @Reference
-    private EmailSubscriptionUtils _subscriptionUtil;
+    private NewslettersUtils _newslettersUtil;
 
 }

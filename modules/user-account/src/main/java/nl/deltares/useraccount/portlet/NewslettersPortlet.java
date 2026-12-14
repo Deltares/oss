@@ -7,8 +7,8 @@ import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
-import nl.deltares.portal.model.subscriptions.SubscriptionSelection;
-import nl.deltares.portal.utils.EmailSubscriptionUtils;
+import nl.deltares.portal.model.newsletters.NewsletterSelection;
+import nl.deltares.portal.utils.NewslettersUtils;
 import nl.deltares.useraccount.constants.UserProfilePortletKeys;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -28,19 +28,19 @@ import java.util.List;
                 "com.liferay.portlet.display-category=OSS-account",
                 "com.liferay.portlet.header-portlet-css=/css/main.css",
                 "com.liferay.portlet.instanceable=false",
-                "javax.portlet.display-name=UserSubscription",
+                "javax.portlet.display-name=Newsletters",
                 "javax.portlet.init-param.template-path=/",
-                "javax.portlet.init-param.view-template=/subscriptions/usersubscription.jsp",
-                "javax.portlet.name=" + UserProfilePortletKeys.USERSUBSCRIPTION,
+                "javax.portlet.init-param.view-template=/newsletters/newsletters.jsp",
+                "javax.portlet.name=" + UserProfilePortletKeys.NEWSLETTERS,
                 "javax.portlet.resource-bundle=content.Language",
                 "javax.portlet.security-role-ref=power-user,user"
         },
         service = Portlet.class
 )
-public class UserSubscriptionsPortlet extends MVCPortlet {
+public class NewslettersPortlet extends MVCPortlet {
 
     @Reference
-    private EmailSubscriptionUtils subscriptionUtils;
+    private NewslettersUtils newsletterUtils;
 
     @Override
     public void render(RenderRequest request, RenderResponse response) throws IOException, PortletException {
@@ -49,11 +49,11 @@ public class UserSubscriptionsPortlet extends MVCPortlet {
         if (!user.isGuestUser() && user.isActive()) {
 
             try {
-                final List<SubscriptionSelection> mailings = subscriptionUtils.getSubscriptions(user.getEmailAddress());;
-                request.setAttribute("subscriptions", mailings);
+                final List<NewsletterSelection> mailings = newsletterUtils.getNewsletters(user.getEmailAddress());;
+                request.setAttribute("newsletters", mailings);
             } catch (Exception e) {
-                SessionErrors.add(request, "update-subscription-failed", "Error reading subscriptions: " + e.getMessage());
-                request.setAttribute("subscriptions", Collections.emptyList());
+                SessionErrors.add(request, "update-newsletter-failed", "Error reading newsletters: " + e.getMessage());
+                request.setAttribute("newsletters", Collections.emptyList());
             }
 
             super.render(request, response);
@@ -67,37 +67,37 @@ public class UserSubscriptionsPortlet extends MVCPortlet {
      * @param actionResponse Save response
      */
     @SuppressWarnings("unused")
-    public void saveSubscriptions(ActionRequest actionRequest, ActionResponse actionResponse) {
+    public void saveNewsletters(ActionRequest actionRequest, ActionResponse actionResponse) {
 
         ThemeDisplay themeDisplay = (ThemeDisplay) actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
         User user = themeDisplay.getUser();
 
-        List<SubscriptionSelection> selectedSubscriptions;
+        List<NewsletterSelection> selectedNewsletters;
         try {
-            selectedSubscriptions = getSelectedSubscriptions(actionRequest);
+            selectedNewsletters = getSelectedNewsletters(actionRequest);
         } catch (Exception e) {
-            SessionErrors.add(actionRequest, "update-subscription-failed", e.getMessage());
+            SessionErrors.add(actionRequest, "update-newsletter-failed", e.getMessage());
             return;
         }
 
         try {
-            subscriptionUtils.updateSubscriptions(user, selectedSubscriptions);
-            SessionMessages.add(actionRequest, "update-subscription-success");
+            newsletterUtils.updateNewsletters(user, selectedNewsletters);
+            SessionMessages.add(actionRequest, "update-newsletter-success");
         } catch (Exception e) {
-            SessionErrors.add(actionRequest, "update-subscription-failed", e.getMessage());
+            SessionErrors.add(actionRequest, "update-newsletter-failed", e.getMessage());
         }
 
     }
 
-    private List<SubscriptionSelection> getSelectedSubscriptions(ActionRequest actionRequest) throws Exception {
+    private List<NewsletterSelection> getSelectedNewsletters(ActionRequest actionRequest) throws Exception {
 
-        final List<SubscriptionSelection> allSubscriptions = subscriptionUtils.getSubscriptions(null); //get list of all subscriptions
-        for (SubscriptionSelection mailing : allSubscriptions) {
+        final List<NewsletterSelection> allNewsletters = newsletterUtils.getNewsletters(null); //get list of all subscriptions
+        for (NewsletterSelection mailing : allNewsletters) {
             final String id = mailing.getId();
             final boolean selected = ParamUtil.getBoolean(actionRequest, "selected_" + id, false);
             mailing.setSelected(selected);
         }
-        return allSubscriptions;
+        return allNewsletters;
     }
 
 

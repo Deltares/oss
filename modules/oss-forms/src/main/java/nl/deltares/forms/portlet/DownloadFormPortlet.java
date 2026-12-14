@@ -15,7 +15,7 @@ import nl.deltares.portal.configuration.DownloadSiteConfiguration;
 import nl.deltares.portal.constants.OssConstants;
 import nl.deltares.portal.model.impl.Download;
 import nl.deltares.portal.model.impl.Terms;
-import nl.deltares.portal.model.subscriptions.SubscriptionSelection;
+import nl.deltares.portal.model.newsletters.NewsletterSelection;
 import nl.deltares.portal.utils.*;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -52,7 +52,7 @@ import java.util.*;
 public class DownloadFormPortlet extends MVCPortlet {
 
     @Reference
-    private EmailSubscriptionUtils subscriptionUtils;
+    private NewslettersUtils subscriptionUtils;
 
     @Reference
     private KeycloakUtils keycloakUtils;
@@ -181,9 +181,9 @@ public class DownloadFormPortlet extends MVCPortlet {
         return downloads;
     }
 
-    private List<SubscriptionSelection> getSubscriptionSelection(String email) {
+    private List<NewsletterSelection> getSubscriptionSelection(String email) {
         try {
-            return subscriptionUtils.getSubscriptions(email);
+            return subscriptionUtils.getNewsletters(email);
         } catch (Exception e) {
             LOG.warn(String.format("Error getting subscriptions for email %s: %s", email, e.getMessage()));
         }

@@ -1,8 +1,8 @@
-package nl.deltares.portal.model.subscriptions;
+package nl.deltares.portal.model.newsletters;
 
 import java.util.Objects;
 
-public class SubscriptionSelection {
+public class NewsletterSelection {
 
     private final String id;
     private final String name;
@@ -11,14 +11,14 @@ public class SubscriptionSelection {
     private boolean selected;
     private boolean consentGroup;
 
-    public SubscriptionSelection(String id, String name) {
+    public NewsletterSelection(String id, String name) {
         this.id = id;
         this.name = name;
         this.description = "";
         this.consentGroup = false;
     }
 
-    public SubscriptionSelection(String id, String name, String description, boolean consentGroup) {
+    public NewsletterSelection(String id, String name, String description, boolean consentGroup) {
         this.description = description;
         this.id = id;
         this.name = name;
@@ -57,7 +57,7 @@ public class SubscriptionSelection {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        SubscriptionSelection that = (SubscriptionSelection) o;
+        NewsletterSelection that = (NewsletterSelection) o;
         return id.equals(that.id);
     }
 

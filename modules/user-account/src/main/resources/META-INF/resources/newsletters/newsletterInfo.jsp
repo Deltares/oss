@@ -1,17 +1,17 @@
 <%@ taglib prefix="aui" uri="http://alloy.liferay.com/tld/alloy_util" %>
 <%@ page import="com.liferay.portal.kernel.util.WebKeys" %>
 <%@ page import="com.liferay.portal.kernel.dao.search.ResultRow" %>
-<%@ page import="nl.deltares.portal.model.subscriptions.SubscriptionSelection" %>
+<%@ page import="nl.deltares.portal.model.newsletters.NewsletterSelection" %>
 <%
     ResultRow row = (ResultRow)request.getAttribute(WebKeys.SEARCH_CONTAINER_RESULT_ROW);
-    SubscriptionSelection subscriptionSelection = (SubscriptionSelection) row.getObject();
+    NewsletterSelection newsletterSelection = (NewsletterSelection) row.getObject();
 %>
 <div>
-    <h2><%=subscriptionSelection.getName()%></h2>
+    <h1><%=newsletterSelection.getName()%></h1>
     <%
-        if(subscriptionSelection.isConsentGroup()){
+        if(newsletterSelection.isConsentGroup()){
     %>
-    <p><%=subscriptionSelection.getDescription()%></p>
+    <p><%=newsletterSelection.getDescription()%></p>
     <%
         }
     %>

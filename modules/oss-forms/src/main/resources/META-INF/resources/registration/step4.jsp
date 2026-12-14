@@ -11,9 +11,9 @@
     </span>
 </div>
 <%
-    for (SubscriptionSelection subscriptionSelection : subscriptionSelections) {
-        final String name = subscriptionSelection.getName();
-        final String id = "subscription-" + subscriptionSelection.getId();
+    for (NewsletterSelection newsletterSelection : newsletterSelections) {
+        final String name = newsletterSelection.getName();
+        final String id = "newsletter-" + newsletterSelection.getId();
 %>
         <div class="row">
             <div class="float-left w-100">
@@ -22,8 +22,8 @@
                         label="<%=name%>"
                         inlineLabel="right"
                         type="toggle-switch"
-                        helpMessage="<%=subscriptionSelection.getDescription()%>"
-                        checked="<%=subscriptionSelection.isSelected()%>"
+                        helpMessage="<%=newsletterSelection.getDescription()%>"
+                        checked="<%=newsletterSelection.isSelected()%>"
                 />
             </div>
         </div>
