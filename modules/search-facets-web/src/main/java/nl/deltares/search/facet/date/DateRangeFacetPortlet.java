@@ -45,16 +45,18 @@ public class DateRangeFacetPortlet extends MVCPortlet {
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     public void submitForm(ActionRequest actionRequest, ActionResponse actionResponse) {
+
+        //Store empty dates. This way we can keep track of user clearing field.
         ThemeDisplay themeDisplay = (ThemeDisplay) actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
         String startDate = ParamUtil.getString(actionRequest, "startDate");
-        if (startDate == null || startDate.isEmpty()) {
+        if (startDate == null) {
             FacetUtils.removeFromSession(themeDisplay.getPortletDisplay().getId(),"startDate", actionRequest);
         } else {
             FacetUtils.storeInSession(themeDisplay.getPortletDisplay().getId(),"startDate", startDate, actionRequest);
         }
 
         String endDate = ParamUtil.getString(actionRequest, "endDate");
-        if (endDate == null || endDate.isEmpty()) {
+        if (endDate == null ) {
             FacetUtils.removeFromSession(themeDisplay.getPortletDisplay().getId(),"endDate", actionRequest);
         } else {
             FacetUtils.storeInSession(themeDisplay.getPortletDisplay().getId(),"endDate", endDate, actionRequest);

@@ -12,12 +12,14 @@
     String setStartNowConfig = null;
     String darkModus = "false";
     String title = "";
+    String termFieldName = "";
     if (Validator.isNotNull(configuration)) {
         startDateConfig = portletPreferences.getValue("startDate", configuration.startDate());
         endDateConfig = portletPreferences.getValue("endDate", configuration.endDate());
         setStartNowConfig = portletPreferences.getValue("setStartNow", configuration.setStartNow());
         darkModus = portletPreferences.getValue("darkModus", configuration.darkModus());
         title = portletPreferences.getValue("title", configuration.title());
+        termFieldName = portletPreferences.getValue("termFieldName", configuration.termFieldName());
     }
 
 %>
@@ -75,6 +77,14 @@
                 label="Title of search filter"
                 name="title"
                 value='<%= title %>'
+        >
+        </aui:input>
+
+        <aui:input
+                label="Term field name"
+                name="termFieldName"
+                helpMessage="Term field name of the articles to retrieve"
+                value='<%= termFieldName %>'
         >
         </aui:input>
     </aui:fieldset>

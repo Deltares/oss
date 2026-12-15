@@ -4,7 +4,6 @@ import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.module.configuration.ConfigurationProvider;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchContributor;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchSettings;
-import nl.deltares.portal.utils.DsdJournalArticleUtils;
 import nl.deltares.search.constans.SearchModuleKeys;
 import nl.deltares.search.facet.DeltaresDdmDateRangeFacet;
 import nl.deltares.search.facet.DeltaresRangeFieldValueFacet;
@@ -47,8 +46,5 @@ public class RangeFacetPortletSharedSearchContributor implements PortletSharedSe
 
     @Reference
     private ConfigurationProvider _configurationProvider;
-
-    @Reference
-    private DsdJournalArticleUtils _dsdJournalArticleUtils;
 
 }

@@ -45,7 +45,7 @@ public class DeltaresDdmDateRangeFacet extends BaseFacet {
 
         BooleanFilter booleanFilter = new BooleanFilter();
         QueryFilter queryFilter = new QueryFilter(new WildcardQueryImpl("ddmFieldArray.ddmFieldName",
-                String.format("ddm__keyword__*__%s*", getFieldName())));
+                String.format("ddm__keyword__*__%s", getFieldName())));
         booleanFilter.add(queryFilter, BooleanClauseOccur.MUST);
 
         Filter dateRangeFilter = new DateRangeTermFilter("ddmFieldArray.ddmFieldValueKeyword",

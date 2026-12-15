@@ -22,4 +22,7 @@ public interface DateRangeFacetConfiguration {
     @Meta.AD(required = false, deflt = "Date Range" , description = "Title of facet")
     String title();
 
+    @Meta.AD(required = false, deflt = "registrationDate", description = "Term field name of the articles to retrieve")
+    String termFieldName();
+
 }

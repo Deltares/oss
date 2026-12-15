@@ -53,6 +53,7 @@ public class DateRangeFacetConfigurationAction extends DefaultConfigurationActio
 
         setPreference(actionRequest, "darkModus",String.valueOf(ParamUtil.getBoolean(actionRequest, "darkModus")));
         setPreference(actionRequest, "title", ParamUtil.getString(actionRequest, "title"));
+        setPreference(actionRequest, "termFieldName", ParamUtil.getString(actionRequest, "termFieldName"));
 
         super.processAction(portletConfig, actionRequest, actionResponse);
     }
