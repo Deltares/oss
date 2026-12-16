@@ -38,6 +38,8 @@ public interface DsdParserUtils {
 
     RegistrationDisplayContext getDisplayContextInstance(String articleId, ThemeDisplay themeDisplay);
 
+    RegistrationDisplayContext getDisplayContextInstance(long groupId, String articleId, ThemeDisplay themeDisplay);
+
     DSDArticleDisplayContext getDSDArticleDisplayContextInstance(long groupId, String articleId, ThemeDisplay themeDisplay);
 
     AbsDsdArticle toDsdArticle(long siteId, String articleId) throws PortalException;

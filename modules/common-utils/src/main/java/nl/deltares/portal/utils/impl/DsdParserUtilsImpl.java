@@ -21,7 +21,6 @@ import nl.deltares.portal.constants.OssConstants;
 import nl.deltares.portal.display.context.DSDArticleDisplayContext;
 import nl.deltares.portal.display.context.RegistrationDisplayContext;
 import nl.deltares.portal.model.DsdArticle;
-import nl.deltares.portal.model.facet.FacetSelection;
 import nl.deltares.portal.model.impl.*;
 import nl.deltares.portal.utils.*;
 import org.osgi.service.component.annotations.Component;
@@ -163,20 +162,21 @@ public class DsdParserUtilsImpl implements DsdParserUtils{
 
     @Override
     public RegistrationDisplayContext getDisplayContextInstance(String articleId, ThemeDisplay themeDisplay) {
+        return getDisplayContextInstance(themeDisplay.getScopeGroupId(), articleId, themeDisplay);
+    }
 
+    @Override
+    public RegistrationDisplayContext getDisplayContextInstance(long groupId, String articleId, ThemeDisplay themeDisplay) {
         String articleAttrName = "equinox.http.deltares-search-webjavax.portlet.p." + themeDisplay.getPortletDisplay().getId() + "_LAYOUT_" + themeDisplay.getLayout().getPlid() + "?search-results-registration-articleId";
         String dayAttrName = "equinox.http.deltares-search-webjavax.portlet.p." + themeDisplay.getPortletDisplay().getId() + "_LAYOUT_" + themeDisplay.getLayout().getPlid() + "?search-results-registration-day";
-        String facetSelectionAttrName = "equinox.http.deltares-search-webjavax.portlet.p." + themeDisplay.getPortletDisplay().getId() + "_LAYOUT_" + themeDisplay.getLayout().getPlid() + "?search-results-facet-selection";
         final Object sessionArticleId = themeDisplay.getRequest().getSession().getAttribute(articleAttrName);
         final Object day = themeDisplay.getRequest().getSession().getAttribute(dayAttrName);
-        final Object facetSelection = themeDisplay.getRequest().getSession().getAttribute(facetSelectionAttrName);
         int dayIndex = 0;
         if (articleId.equals(sessionArticleId) && day instanceof Integer){
             dayIndex = (Integer) day;
         }
         Registration registration = null;
         try {
-            long groupId = themeDisplay.getScopeGroupId();
             JournalArticle registrationArticle = JournalArticleLocalServiceUtil
                     .fetchArticle(groupId, articleId);
             if (registrationArticle != null) {
@@ -188,7 +188,7 @@ public class DsdParserUtilsImpl implements DsdParserUtils{
         } catch (Exception e) {
             LOG.error("Error getting Registration instance [" + articleId + "]", e);
         }
-        return new RegistrationDisplayContext(registration, dayIndex, themeDisplay, (FacetSelection) facetSelection);
+        return new RegistrationDisplayContext(registration, dayIndex, themeDisplay);
     }
 
     @Override
@@ -199,7 +199,7 @@ public class DsdParserUtilsImpl implements DsdParserUtils{
                     .fetchArticle(groupId, articleId);
             if (registrationArticle != null) {
                 AbsDsdArticle parentInstance = toDsdArticle(registrationArticle);
-                return new DSDArticleDisplayContext(parentInstance, themeDisplay, null);
+                return new DSDArticleDisplayContext(parentInstance, themeDisplay);
             }
         } catch (Exception e) {
             LOG.error("Error getting Registration instance [" + articleId + "]", e);

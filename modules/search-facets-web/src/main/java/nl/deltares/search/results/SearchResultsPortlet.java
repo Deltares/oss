@@ -11,10 +11,8 @@ import com.liferay.portal.search.searcher.SearchRequest;
 import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchRequest;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchResponse;
-import nl.deltares.portal.model.facet.FacetSelection;
 import nl.deltares.portal.utils.DsdParserUtils;
 import nl.deltares.search.constans.SearchModuleKeys;
-import nl.deltares.search.util.FacetUtils;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -86,13 +84,6 @@ public class SearchResultsPortlet extends MVCPortlet {
                                                                     RenderRequest renderRequest, ThemeDisplay themeDisplay, String type, boolean reverseOrder) {
 
         final SearchResultsPortletDisplayContext displayContext = new SearchResultsPortletDisplayContext(dsdParserUtils, themeDisplay);
-
-        Object facetSelection = FacetUtils.getFromSession(themeDisplay.getPortletDisplay().getId(), "facet-selection", renderRequest);
-        if (facetSelection instanceof FacetSelection) {
-            displayContext.setFacetSelection((FacetSelection) facetSelection);
-        } else {
-            displayContext.setFacetSelection(new FacetSelection(themeDisplay.getCompanyId(), themeDisplay.getSiteGroupId(), themeDisplay.getUserId()));
-        }
         final SearchResponse searchResponse = portletSharedSearchResponse.getSearchResponse();
         SearchRequest searchRequest = searchResponse.getRequest();
 

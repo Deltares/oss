@@ -1,7 +1,7 @@
 <#assign dsdParserUtils = serviceLocator.findService("nl.deltares.portal.utils.DsdParserUtils") />
 <#assign title=.vars['reserved-article-title'].data />
 <#assign articleId = .vars['reserved-article-id'].getData() />
-<#assign displayContext = dsdParserUtils.getDisplayContextInstance(articleId, themeDisplay) />
+<#assign displayContext = dsdParserUtils.getDisplayContextInstance(groupId, articleId, themeDisplay) />
 <#assign registration = displayContext.getRegistration() />
 <#assign timeZoneId = registration.getTimeZoneId() />
 <#assign showButtons = displayContext.canUserRegister() && themeDisplay.isSignedIn() />
@@ -46,7 +46,7 @@
                 ${languageUtil.get(locale, "dsd.theme.session.free")}
             </#if>
             <#assign registrationDatas = dsdSessionUtils.getRegistrationDataByAuthorAndResourceId(
-            displayContext.getScopeUserId(), registration.getResourceId()) />
+            displayContext.getUserId(), registration.getResourceId()) />
             <span class="d-block" style="float:right">
               <table >
                 <#list registrationDatas as registrationData>

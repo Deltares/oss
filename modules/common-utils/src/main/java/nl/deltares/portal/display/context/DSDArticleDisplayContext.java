@@ -8,27 +8,27 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.module.configuration.ConfigurationProviderUtil;
 import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
+import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import nl.deltares.portal.configuration.DSDSiteConfiguration;
 import nl.deltares.portal.model.DsdArticle;
-import nl.deltares.portal.model.facet.FacetSelection;
 
 import java.net.URI;
 
 @SuppressWarnings("unused")
 public class DSDArticleDisplayContext {
 
-    public DSDArticleDisplayContext(DsdArticle article, ThemeDisplay themeDisplay, FacetSelection facetSelection) {
+    public DSDArticleDisplayContext(DsdArticle article, ThemeDisplay themeDisplay) {
         this._themeDisplay = themeDisplay;
         this._article = article;
-        this._facetSelection = facetSelection;
         ConfigurationProvider configurationProvider = ConfigurationProviderUtil.getConfigurationProvider();
         if (configurationProvider != null && _article != null) {
             try {
@@ -113,20 +113,12 @@ public class DSDArticleDisplayContext {
         return getPortalUrl(true);
     }
     protected String getPortalUrl(boolean addGroupPath) {
-        final long companyId;
-        final long groupId;
-        if (_facetSelection == null) {
-            companyId = _article.getCompanyId();
-            groupId = _article.getGroupId();
-        } else {
-            companyId = _facetSelection.getCompanyId();
-            groupId = _facetSelection.getSiteGroupId();
-        }
-        Company company = CompanyLocalServiceUtil.fetchCompany(companyId);
-        Group group = GroupLocalServiceUtil.fetchGroup(groupId);
+
+        Company company = CompanyLocalServiceUtil.fetchCompany(_article.getCompanyId());
+        Group group = GroupLocalServiceUtil.fetchGroup(_article.getGroupId());
         try {
             int port = _themeDisplay.getServerPort();
-            String portalURL = company.getPortalURL(groupId);
+            String portalURL = company.getPortalURL(_article.getGroupId());
             if (addGroupPath) {
                 String friendlyURL = group.getFriendlyURL();
                 if (friendlyURL != null && !friendlyURL.isEmpty()) {
@@ -139,7 +131,7 @@ public class DSDArticleDisplayContext {
             }
             return portalURL.replace(":" + uri.getPort(), ":" + port);
         } catch (PortalException e) {
-            LOG.warn("Could not get the PortalURL for company [" + companyId + "]");
+            LOG.warn("Could not get the PortalURL for company [" + _article.getCompanyId() + "]");
             return "";
         }
 
@@ -149,24 +141,25 @@ public class DSDArticleDisplayContext {
         return _themeDisplay.getThemeSetting("registration-form-id");
     }
 
-    public long getScopeUserId() {
-        if (_facetSelection == null) {
-            return _themeDisplay.getUserId();
+    public long getUserId() {
+
+        long articleComanyId = _article.getCompanyId();
+        long userId = _themeDisplay.getUserId();
+        if (articleComanyId == _themeDisplay.getCompanyId()) {
+            return userId;
         }
-        return _facetSelection.getUserId();
+        User user = UserLocalServiceUtil.fetchUserById(userId);
+        User articleUser = UserLocalServiceUtil.fetchUserByScreenName(articleComanyId, user.getScreenName());
+        return articleUser == null ? 0 : articleUser.getUserId();
     }
 
     public long getSiteGroupId() {
-        if (_facetSelection == null) {
-            return _themeDisplay.getSiteGroupId();
-        }
-        return _facetSelection.getSiteGroupId();
+        return _article.getGroupId();
     }
 
     protected DSDSiteConfiguration _dsdSiteConfiguration = null;
     protected final ThemeDisplay _themeDisplay;
     protected final DsdArticle _article;
-    protected final FacetSelection _facetSelection;
 
     private static final Log LOG = LogFactoryUtil.getLog(DSDArticleDisplayContext.class);
 

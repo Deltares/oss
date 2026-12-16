@@ -61,7 +61,7 @@ public class UserProgramFacetPortletSharedContributor implements PortletSharedSe
                             .collect(Collectors.toList()));
                 }
             }
-            _dsdJournalArticleUtils.addTermsFacet(portletSharedSearchSettings, "entryClassPK", entryClassPKs.toArray(new String[0]), false);
+            _dsdJournalArticleUtils.addTermsFacet(portletSharedSearchSettings, "entryClassPK", entryClassPKs.toArray(new String[0]), false, false);
         } catch (Exception e) {
             LOG.debug("Could not get registrations for user [" + user.getEmailAddress() + "]", e);
         }

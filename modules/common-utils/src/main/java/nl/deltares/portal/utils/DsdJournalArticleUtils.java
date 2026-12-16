@@ -34,15 +34,13 @@ public interface DsdJournalArticleUtils {
     void addTermFacet(PortletSharedSearchSettings portletSharedSearchSettings, String termName, String termValue,
                       boolean exclude, boolean wildCard, boolean isDdmField) throws PortalException;
 
-    void addTermsFacet(PortletSharedSearchSettings portletSharedSearchSettings, String termName, String[] termValues, boolean exclude) throws PortalException;
+    void addTermsFacet(PortletSharedSearchSettings portletSharedSearchSettings, String termName, String[] termValues, boolean exclude, boolean isDdmField) throws PortalException;
 
     void addCompanyIndexers(PortletSharedSearchSettings portletSharedSearchSettings, String[] companyIds);
 
     void queryMultipleFieldValues(long groupId, String[] structureKeys, SearchContext searchContext, Locale locale);
 
     void queryDdmFieldValue(long groupId, String ddmFieldName, String ddmFieldValue, String[] structureKeys, SearchContext searchContext, Locale locale);
-
-    void queryDdmFieldValues(long groupId, String ddmFieldName, String[] ddmFieldValues, String[] structureKeys, SearchContext searchContext, Locale locale);
 
     void queryExcludeDdmFieldValue(long groupId, String ddmFieldName, String ddmFieldValue, String[] structureKeys, SearchContext searchContext, Locale locale);
 
@@ -54,8 +52,6 @@ public interface DsdJournalArticleUtils {
     Map<String, String> getPicklistFieldOptions(long groupId, String picklistExternalIdentifier, Locale locale, User user) throws PortalException;
 
     Map<String, String> getStructureFieldOptions(long groupId, String structureName, String optionsField, Locale locale) throws PortalException;
-
-    void addSortTerm(PortletSharedSearchSettings portletSharedSearchSettings, String sortField, SortOrder sortOrder);
 
     void addDDMFieldSortTerm(PortletSharedSearchSettings portletSharedSearchSettings, String path, String sortByFieldValue, Locale locale, SortOrder sortOrder);
 

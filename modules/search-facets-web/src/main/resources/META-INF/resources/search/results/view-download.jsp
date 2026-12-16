@@ -14,7 +14,6 @@
 <%@ page import="nl.deltares.search.results.SearchResultsPortletDisplayContext" %>
 <%@ page import="nl.deltares.search.util.FacetUtils" %>
 <%@ page import="com.liferay.portal.kernel.servlet.SessionErrors" %>
-<%@ page import="nl.deltares.portal.model.facet.FacetSelection" %>
 
 <liferay-theme:defineObjects/>
 
@@ -28,7 +27,6 @@
         return;
     }
     String templateKey = (String) renderRequest.getAttribute("displayTemplate");
-    FacetSelection facetSelection = searchResultsPortletDisplayContext.getFacetSelection();
 %>
 <liferay-portlet:renderURL varImpl="iteratorURL">
     <portlet:param name="mvcPath" value="/search/results/view-download.jsp" />
@@ -54,9 +52,6 @@
         <%
             try {
                 portletSession.setAttribute("search-results-registration-articleId", article.getArticleId());
-                if (facetSelection != null){
-                    portletSession.setAttribute("search-results-facet-selection", facetSelection);
-                }
             } catch (Exception e){
                 SessionErrors.add(renderRequest, "session error " + e.getMessage());
             }

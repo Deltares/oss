@@ -1,7 +1,7 @@
 <#assign dsdParserUtils = serviceLocator.findService("nl.deltares.portal.utils.DsdParserUtils") />
 <#assign title=.vars['reserved-article-title'].data />
 <#assign articleId = .vars['reserved-article-id'].getData() />
-<#assign displayContext = dsdParserUtils.getDisplayContextInstance(articleId, themeDisplay) />
+<#assign displayContext = dsdParserUtils.getDisplayContextInstance(groupId, articleId, themeDisplay) />
 <#assign registration = displayContext.getRegistration() />
 <#assign timeZoneId = registration.getTimeZoneId() />
 <#assign showButtons = displayContext.canUserRegister() && themeDisplay.isSignedIn() />
@@ -46,13 +46,13 @@
                 ${languageUtil.get(locale, "dsd.theme.session.free")}
             </#if>
             <#if showButtons >
-                <#assign registrationDatas = dsdSessionUtils.getRegistrationDataByUserAndResourceId(displayContext.getScopeUserId(), registration.getResourceId()) />
+                <#assign registrationDatas = dsdSessionUtils.getRegistrationDataByUserAndResourceId(displayContext.getUserId(), registration.getResourceId()) />
                 <span class="d-block" style="float:right">
                     <table >
                         <#list registrationDatas as registrationData>
 
                         <tr><td>
-                            <a href="${displayContext.getUnregisterURL(renderRequest, displayContext.getScopeUserId(),
+                            <a href="${displayContext.getUnregisterURL(renderRequest, displayContext.getUserId(),
                             displayContext.getConfiguredRegistrationFormId(),  "/submit/unregister/form") }" class="btn-lg btn-primary" role="button" aria-pressed="true" style="color:#fff">
                                 ${languageUtil.get(locale, "registrationform.unregister")}
                             </a>

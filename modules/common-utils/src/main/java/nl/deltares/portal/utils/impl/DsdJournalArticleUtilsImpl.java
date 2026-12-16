@@ -215,11 +215,6 @@ public class DsdJournalArticleUtilsImpl implements DsdJournalArticleUtils {
     }
 
     @Override
-    public void addSortTerm(PortletSharedSearchSettings portletSharedSearchSettings, String sortField, SortOrder sortOrder) {
-        portletSharedSearchSettings.getSearchRequestBuilder().addSort(_sorts.field(sortField, sortOrder));
-    }
-
-    @Override
     public void addDDMFieldSortTerm(PortletSharedSearchSettings portletSharedSearchSettings, String path, String sortByFielNamedValue, Locale locale, SortOrder sortOrder) {
 
         String sortField;
@@ -246,13 +241,6 @@ public class DsdJournalArticleUtilsImpl implements DsdJournalArticleUtils {
                                    String[] structureKeys, SearchContext searchContext, Locale locale) {
 
         queryDdmFieldValue(groupId, searchFieldName, searchFieldValueKeywordValue, structureKeys, searchContext, locale, false);
-    }
-
-    @Override
-    public void queryDdmFieldValues(long groupId, String searchFieldName, String[] searchFieldValueKeywordValues,
-                                    String[] structureKeys, SearchContext searchContext, Locale locale) {
-
-        queryDdmFieldValues(groupId, searchFieldName, searchFieldValueKeywordValues, structureKeys, searchContext, locale, false);
     }
 
     @Override
@@ -350,42 +338,25 @@ public class DsdJournalArticleUtilsImpl implements DsdJournalArticleUtils {
     }
 
     @Override
-    public void addTermsFacet(PortletSharedSearchSettings portletSharedSearchSettings, String termName, String[] termValues, boolean exclude) throws PortalException {
+    public void addTermsFacet(PortletSharedSearchSettings portletSharedSearchSettings, String termName, String[] termValues, boolean exclude, boolean isDdmField) throws PortalException {
         Map<String, Facet> existringFacets = portletSharedSearchSettings.getSearchContext().getFacets();
 
         //Check if already exists
-        DeltaresTermsFieldValueFacet termsFacet;
         if (existringFacets.containsKey(termName)) {
-            Facet oldFacet = existringFacets.get(termName);
-            if (oldFacet instanceof DeltaresTermFieldValueFacet) {
-                //Convert existing TermFacet to a TermsFacet
-                DeltaresTermFieldValueFacet oldTermsFacet = (DeltaresTermFieldValueFacet) oldFacet;
-                if (oldTermsFacet.useWildCard()) {
-                    throw new PortalException(String.format("Could not convert TermFacet '%s' to TermsFacet because it uses WildCards.", termName));
-                }
-                if (oldTermsFacet.isExclude() != exclude) {
-                    throw new PortalException(String.format("Could not convert TermFacet '%s' to TermsFacet because exclude value does not match.", termName));
-                }
-                termsFacet = new DeltaresTermsFieldValueFacet(termName,
-                        new String[]{oldTermsFacet.getTermFieldValue()},
-                        portletSharedSearchSettings.getSearchContext());
-                termsFacet.setExclude(exclude);
-                termsFacet.addValues(termValues);
-                existringFacets.put(termName, termsFacet);
-
-            } else if (oldFacet instanceof DeltaresTermsFieldValueFacet) {
-                DeltaresTermsFieldValueFacet oldTermsFacet = (DeltaresTermsFieldValueFacet) oldFacet;
-                if (oldTermsFacet.isExclude() != exclude) {
-                    throw new PortalException(String.format("Could not add terms to TermsFacet '%s' because exclude value does not match.", termName));
-                }
-                oldTermsFacet.addValues(termValues);
-            }
-        } else {
-            termsFacet = new DeltaresTermsFieldValueFacet(termName, termValues,
-                    portletSharedSearchSettings.getSearchContext());
-            termsFacet.setExclude(exclude);
-            existringFacets.put(termName, termsFacet);
+            throw new PortalException(String.format("Could not add TermsFacet '%s' as it already exists.", termName));
         }
+        Facet termsFacet;
+        if (isDdmField) {
+            DeltaresDdmTermsFieldValueFacet deltaresFacet = new DeltaresDdmTermsFieldValueFacet(termName, termValues, portletSharedSearchSettings.getSearchContext());
+            deltaresFacet.setExclude(exclude);
+            termsFacet = deltaresFacet;
+        } else {
+            DeltaresTermsFieldValueFacet deltaresFacet = new DeltaresTermsFieldValueFacet(termName, termValues,
+                    portletSharedSearchSettings.getSearchContext());
+            deltaresFacet.setExclude(exclude);
+            termsFacet = deltaresFacet;
+        }
+        existringFacets.put(termName, termsFacet);
 
     }
 

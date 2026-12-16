@@ -34,7 +34,7 @@ public class TermsFacetPortletSharedSearchContributor implements PortletSharedSe
             if (!termFieldValue.isEmpty()) {
                 try {
                     if (multipleTermValues) {
-                        _dsdJournalArticleUtils.addTermsFacet(portletSharedSearchSettings, termFieldName, termFieldValue.split(" "),false);
+                        _dsdJournalArticleUtils.addTermsFacet(portletSharedSearchSettings, termFieldName, termFieldValue.split(" "),false, Boolean.parseBoolean(termsPortletConfiguration.isDdmField()));
                     } else {
                         _dsdJournalArticleUtils.addTermFacet(portletSharedSearchSettings, termFieldName, termFieldValue,
                                 false, Boolean.parseBoolean(termsPortletConfiguration.useWildcard()), Boolean.parseBoolean(termsPortletConfiguration.isDdmField()));

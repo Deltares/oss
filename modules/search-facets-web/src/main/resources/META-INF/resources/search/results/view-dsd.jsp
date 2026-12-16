@@ -14,7 +14,8 @@
 <%@ page import="com.liferay.portal.kernel.servlet.SessionErrors" %>
 <%@ page import="javax.portlet.PortletURL" %>
 <%@ page import="nl.deltares.portal.model.impl.Registration" %>
-<%@ page import="nl.deltares.portal.model.facet.FacetSelection" %>
+<%@ page import="com.liferay.journal.model.JournalArticleDisplay" %>
+<%@ page import="nl.deltares.search.util.FacetUtils" %>
 
 <liferay-theme:defineObjects/>
 
@@ -30,8 +31,6 @@
     }
     String templateKey = (String) renderRequest.getAttribute("displayTemplate");
     PortletURL iteratorURL = (PortletURL) renderRequest.getAttribute("iteratorURL");
-
-    FacetSelection facetSelection = searchResultsPortletDisplayContext.getFacetSelection();
 %>
 
 <liferay-ui:search-container
@@ -67,9 +66,6 @@
             try {
                 portletSession.setAttribute("search-results-registration-articleId", context.getRegistration().getArticleId());
                 portletSession.setAttribute("search-results-registration-day", context.getDayCount());
-                if (facetSelection != null){
-                    portletSession.setAttribute("search-results-facet-selection", facetSelection);
-                }
             } catch (Exception e){
                 SessionErrors.add(renderRequest, "session error " + e.getMessage());
             }
@@ -86,14 +82,16 @@
             </c:if>
             <%
                 Registration registration = context.getRegistration();
-                //Point to the site of the article.
-                if (facetSelection != null){
-                    themeDisplay.setScopeGroupId(facetSelection.getSiteGroupId());
-                }
+                JournalArticleDisplay articleDisplay = FacetUtils
+                        .getArticleDisplay(liferayPortletRequest, liferayPortletResponse, templateKey,
+                                registration.getGroupId(), registration.getArticleId(), themeDisplay);
+
             %>
-            <liferay-journal:journal-article
-                    article="<%= registration.getJournalArticle() %>" ddmTemplateKey="<%= templateKey %>" groupId="<%= themeDisplay.getSiteGroupId() %>"
+
+            <liferay-journal:journal-article-display
+                    articleDisplay="<%= articleDisplay %>"
             />
+
         </liferay-ui:search-container-column-text>
 
         <%
@@ -101,7 +99,6 @@
             try {
                 portletSession.setAttribute("search-results-registration-articleId", null);
                 portletSession.setAttribute("search-results-registration-day", null);
-                portletSession.setAttribute("search-results-facet-selection", null);
             } catch (Exception e){
                 SessionErrors.add(renderRequest, "session error " + e.getMessage());
             }

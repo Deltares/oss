@@ -12,7 +12,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.DateUtil;
 import nl.deltares.portal.constants.OssConfigurationConstants;
 import nl.deltares.portal.constants.OssConstants;
-import nl.deltares.portal.model.facet.FacetSelection;
 import nl.deltares.portal.model.impl.*;
 import nl.deltares.portal.utils.Period;
 
@@ -28,8 +27,8 @@ import java.util.TimeZone;
 @SuppressWarnings("unused")
 public class RegistrationDisplayContext extends DSDArticleDisplayContext {
 
-    public RegistrationDisplayContext(Registration registration, int dayIndex, ThemeDisplay themeDisplay, FacetSelection facetSelection) {
-        super(registration, themeDisplay, facetSelection);
+    public RegistrationDisplayContext(Registration registration, int dayIndex, ThemeDisplay themeDisplay) {
+        super(registration, themeDisplay);
         this._dayIndex = dayIndex;
     }
 
@@ -54,7 +53,7 @@ public class RegistrationDisplayContext extends DSDArticleDisplayContext {
             }
         }
 
-        if (_facetSelection != null && url != null && !url.toLowerCase().startsWith("http")) {
+        if (url != null && !url.toLowerCase().startsWith("http")) {
             //Relative path
             String portalUrl = getPortalUrl();
             portalUrl += url;
@@ -203,11 +202,7 @@ public class RegistrationDisplayContext extends DSDArticleDisplayContext {
     }
 
     public boolean canUserRegister() {
-        if (_facetSelection != null) {
-            return getRegistration() != null && getRegistration().canUserRegister(_facetSelection.getUserId());
-        } else {
-            return getRegistration() != null && getRegistration().canUserRegister(_themeDisplay.getUserId());
-        }
+        return getRegistration() != null && getRegistration().canUserRegister(getUserId());
     }
 
     public String getStartTime() {
@@ -230,7 +225,7 @@ public class RegistrationDisplayContext extends DSDArticleDisplayContext {
 
     @SuppressWarnings("unused")
     public String getUnregisterURL(HttpServletRequest httpServletRequest) {
-        return getPortletRequest(httpServletRequest, OssConfigurationConstants.REGISTRATION_UNREGISTER, getScopeUserId(), _themeDisplay.getURLCurrent());
+        return getPortletRequest(httpServletRequest, OssConfigurationConstants.REGISTRATION_UNREGISTER, getUserId(), _themeDisplay.getURLCurrent());
     }
 
     @SuppressWarnings("unused")
@@ -239,7 +234,7 @@ public class RegistrationDisplayContext extends DSDArticleDisplayContext {
     }
 
     public String getUnregisterURL(PortletRequest portletRequest) {
-        return getPortletRequest(portletRequest, OssConfigurationConstants.REGISTRATION_UNREGISTER, getScopeUserId(), getConfiguredRegistrationFormId(), OssConstants.SUBMIT_REGISTER_FORM_URL);
+        return getPortletRequest(portletRequest, OssConfigurationConstants.REGISTRATION_UNREGISTER, getUserId(), getConfiguredRegistrationFormId(), OssConstants.SUBMIT_REGISTER_FORM_URL);
     }
 
     @SuppressWarnings("unused")

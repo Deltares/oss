@@ -12,7 +12,6 @@ import nl.deltares.portal.display.context.RegistrationDisplayContext;
 import nl.deltares.portal.kernel.util.comparator.DsdArticleComparator;
 import nl.deltares.portal.kernel.util.comparator.RegistrationDisplayContextComparator;
 import nl.deltares.portal.model.DsdArticle;
-import nl.deltares.portal.model.facet.FacetSelection;
 import nl.deltares.portal.model.impl.AbsDsdArticle;
 import nl.deltares.portal.model.impl.Registration;
 import nl.deltares.portal.utils.DsdParserUtils;
@@ -35,7 +34,6 @@ public class SearchResultsPortletDisplayContext implements Serializable {
     private int totalLoadedRecords = 0;
     private List<RegistrationDisplayContext> registrations = Collections.emptyList();
     private List<DsdArticle> dsdArticles = Collections.emptyList();
-    private FacetSelection facetSelection;
 
     public SearchResultsPortletDisplayContext(DsdParserUtils dsdParserUtils, ThemeDisplay themeDisplay) {
         this.dsdParserUtils = dsdParserUtils;
@@ -50,9 +48,9 @@ public class SearchResultsPortletDisplayContext implements Serializable {
         _renderNothing = renderNothing;
     }
 
-    public void setResultsDocuments(List<Document> documents, String type, boolean reverseSortOrder){
+    public void setResultsDocuments(List<Document> documents, String type, boolean reverseSortOrder) {
 
-        if ("dsd".equals(type)){
+        if ("dsd".equals(type)) {
             loadRegistrations(documents, reverseSortOrder);
         } else {
             loadDownloads(documents, reverseSortOrder);
@@ -71,11 +69,12 @@ public class SearchResultsPortletDisplayContext implements Serializable {
         totalLoadedRecords = dsdArticles.size();
 
     }
+
     private void loadRegistrations(List<Document> documents, boolean reverseSortOrder) {
         registrations = new ArrayList<>(documents.size() + 20);
         splitMultiDayRegistrations(loadDsdArticles(documents), registrations);
         final RegistrationDisplayContextComparator c = new RegistrationDisplayContextComparator();
-        if (reverseSortOrder){
+        if (reverseSortOrder) {
             registrations.sort(c.reversed());
         } else {
             registrations.sort(c);
@@ -123,6 +122,7 @@ public class SearchResultsPortletDisplayContext implements Serializable {
     public void setTotalHits(int totalHits) {
         this.totalHits = totalHits;
     }
+
     public void setPaginationStart(int paginationStart) {
         //does nothing
     }
@@ -155,22 +155,15 @@ public class SearchResultsPortletDisplayContext implements Serializable {
                 final List<Period> startAndEndTimesPerDay = registration.getStartAndEndTimesPerDay();
                 for (int i = 0; i < startAndEndTimesPerDay.size(); i++) {
                     final RegistrationDisplayContext displayContext = new RegistrationDisplayContext(registration, i,
-                            themeDisplay, facetSelection);
+                            themeDisplay);
                     registrationDisplayContexts.add(displayContext);
                 }
             } else {
                 final RegistrationDisplayContext displayContext = new RegistrationDisplayContext(registration, 0,
-                        themeDisplay, facetSelection);
+                        themeDisplay);
                 registrationDisplayContexts.add(displayContext);
             }
         }
     }
 
-    public void setFacetSelection(FacetSelection facetSelection) {
-        this.facetSelection = facetSelection;
-    }
-
-    public FacetSelection getFacetSelection() {
-        return facetSelection;
-    }
 }

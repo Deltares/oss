@@ -1,11 +1,11 @@
 package nl.deltares.search.facet.event;
 
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.module.configuration.ConfigurationProvider;
-import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchContributor;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchSettings;
 import nl.deltares.portal.configuration.DSDSiteConfiguration;
@@ -14,8 +14,6 @@ import nl.deltares.search.constans.SearchModuleKeys;
 import nl.deltares.search.util.FacetUtils;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
-
-import java.util.Locale;
 
 @Component(
         immediate = true,
@@ -30,11 +28,8 @@ public class EventFacetPortletSharedSearchContributor implements PortletSharedSe
     public void contribute(PortletSharedSearchSettings portletSharedSearchSettings) {
         final Group scopeGroup = portletSharedSearchSettings.getThemeDisplay().getScopeGroup();
         long groupId = scopeGroup.getGroupId();
-        final Locale siteDefaultLocale = LocaleUtil.fromLanguageId(scopeGroup.getDefaultLanguageId());
 
-        String[] structureKeys = null;
         String eventsList;
-
         try {
             EventFacetConfiguration eventPortletConfiguration = _configurationProvider.getPortletInstanceConfiguration(EventFacetConfiguration.class, portletSharedSearchSettings.getThemeDisplay().getLayout(), portletSharedSearchSettings.getPortletId());
             eventsList = eventPortletConfiguration.eventsList();
@@ -44,7 +39,6 @@ public class EventFacetPortletSharedSearchContributor implements PortletSharedSe
         try {
             DSDSiteConfiguration siteConfiguration = _configurationProvider.
                     getGroupConfiguration(DSDSiteConfiguration.class, groupId);
-            structureKeys = FacetUtils.getStructureKeys(siteConfiguration);
             if (eventsList == null || eventsList.isEmpty()) {
                 eventsList = String.valueOf(siteConfiguration.eventId());
             }
@@ -59,8 +53,12 @@ public class EventFacetPortletSharedSearchContributor implements PortletSharedSe
         //Store the eventIds in the session so they can be picked up by the calendar.
         FacetUtils.storeInSession("callendar", "eventIds", eventsList.replace(' ', ','), portletSharedSearchSettings.getRenderRequest());
         if (eventIds.length > 0) {
-            _dsdJournalArticleUtils.queryDdmFieldValues(groupId, "eventId", eventIds, structureKeys,
-                    portletSharedSearchSettings.getSearchContext(), siteDefaultLocale);
+            try {
+                _dsdJournalArticleUtils.addTermsFacet(portletSharedSearchSettings, "eventId", eventIds,
+                        false, true);
+            } catch (PortalException e) {
+                LOG.warn("Could not add eventIds for facet", e);
+            }
         }
 
     }
