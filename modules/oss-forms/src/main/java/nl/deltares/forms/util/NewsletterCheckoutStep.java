@@ -62,7 +62,7 @@ public class NewsletterCheckoutStep extends BaseCheckoutStep {
 
         _jspRenderer.renderJSP(
                 httpServletRequest, httpServletResponse,
-                "/registration2.0/newletter-info.jsp");
+                "/registration2.0/newsletter-info.jsp");
     }
 
     @Reference

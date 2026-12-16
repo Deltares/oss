@@ -25,7 +25,7 @@ public class NewslettersDisplayContext {
 
     }
 
-    public List<NewsletterSelection> getSubscriptions() {
+    public List<NewsletterSelection> getNewsletters() {
         try {
             return _newslettersUtil.getNewsletters(_user.getEmailAddress());
         } catch (Exception e) {

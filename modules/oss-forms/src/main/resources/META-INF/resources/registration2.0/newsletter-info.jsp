@@ -6,7 +6,7 @@
 <br/>
 <%
     NewslettersDisplayContext displayContext = (NewslettersDisplayContext) request.getAttribute(CheckoutWebKeys.CHECKOUT_STEP_DISPLAY_CONTEXT);
-    List<NewsletterSelection> newsletterSelections = displayContext.getSubscriptions();
+    List<NewsletterSelection> newsletterSelections = displayContext.getNewsletters();
 
     for (NewsletterSelection newsletterSelection : newsletterSelections) {
 
