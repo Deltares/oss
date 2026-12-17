@@ -3,22 +3,20 @@ package nl.deltares.search.util;
 
 import com.liferay.journal.model.JournalArticleDisplay;
 import com.liferay.journal.service.JournalArticleLocalServiceUtil;
-import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.portlet.LiferayActionRequest;
 import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.PortletRequestModel;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.WebKeys;
-import nl.deltares.portal.configuration.DSDSiteConfiguration;
 
-import javax.portlet.ActionRequest;
 import javax.portlet.PortletRequest;
 import javax.portlet.PortletResponse;
 import javax.portlet.PortletSession;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
+import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -28,15 +26,6 @@ public class FacetUtils {
     static {
         yesNo.put("yes", "facet.checkbox.yes");
         yesNo.put("no", "facet.checkbox.no");
-    }
-
-    public static String[] getStructureKeys(DSDSiteConfiguration configuration) {
-        if (configuration == null) return new String[]{"SESSION"};
-        String structureList = configuration.dsdRegistrationStructures();
-        if (structureList != null && !structureList.isEmpty()) {
-            return StringUtil.split(structureList, ' ');
-        }
-        return new String[0];
     }
 
     private static final Log LOG = LogFactoryUtil.getLog(FacetUtils.class);
@@ -58,19 +47,6 @@ public class FacetUtils {
 
     public static String serializeYesNo(boolean value) {
         return value ? "yes" : "no";
-    }
-
-
-    public static Map<String, String> getLanguageFieldValueMap(ActionRequest actionRequest, String fieldName) {
-
-        ThemeDisplay themeDisplay = (ThemeDisplay) actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
-        HashMap<String, String> titleMap = new HashMap<>();
-        LanguageUtil.getAvailableLocales(themeDisplay.getSiteGroupId()).forEach(locale -> {
-            final String value = ParamUtil.getString(actionRequest, fieldName + '_' + locale.toString());
-            if (value.isEmpty()) return;
-            titleMap.put(locale.toString(), value);
-        });
-        return titleMap;
     }
 
     public static JournalArticleDisplay getArticleDisplay(PortletRequest portletRequest, PortletResponse portletResponse,
@@ -122,16 +98,32 @@ public class FacetUtils {
 
     public static void storeInSession(String portletId, String fieldName, Object fieldValue, PortletRequest request) {
         PortletSession portletSession = request.getPortletSession(true);
-        portletSession.setAttribute("LIFERAY_SHARED_" + portletId + fieldName, fieldValue, PortletSession.APPLICATION_SCOPE);
+        portletSession.setAttribute("LIFERAY_SHARED_FACET_" + portletId + fieldName, fieldValue, PortletSession.APPLICATION_SCOPE);
     }
 
     public static Object getFromSession(String portletId, String fieldName, PortletRequest request) {
         PortletSession portletSession = request.getPortletSession(true);
-        return portletSession.getAttribute("LIFERAY_SHARED_" + portletId + fieldName, PortletSession.APPLICATION_SCOPE);
+        return portletSession.getAttribute("LIFERAY_SHARED_FACET_" + portletId + fieldName, PortletSession.APPLICATION_SCOPE);
     }
 
     public static void removeFromSession(String portletId, String fieldName, PortletRequest request) {
         PortletSession portletSession = request.getPortletSession();
-        portletSession.removeAttribute("LIFERAY_SHARED_" + portletId + fieldName, PortletSession.APPLICATION_SCOPE);
+        portletSession.removeAttribute("LIFERAY_SHARED_FACET_" + portletId + fieldName, PortletSession.APPLICATION_SCOPE);
+    }
+
+    public static void clearFacetSelection(PortletRequest request) {
+
+       if (request instanceof LiferayPortletRequest) {
+           HttpSession session = ((LiferayActionRequest) request).getHttpServletRequest().getSession();
+           Enumeration<String> attributeNames = session.getAttributeNames();
+
+            while (attributeNames.hasMoreElements()) {
+                String attributeName = attributeNames.nextElement();
+                if(attributeName.startsWith("LIFERAY_SHARED_FACET_")) {
+                    session.removeAttribute(attributeName);
+                }
+            }
+        }
+
     }
 }

@@ -32,6 +32,9 @@ public class SearchModuleKeys {
     public static final String EVENT_FACET_PORTLET =
             "nl_deltares_search_facet_event_EventFacetPortlet";
 
+    public static final String CLEAR_FACET_PORTLET =
+            "nl_deltares_search_facet_clear_ClearFacetPortlet";
+
     public static final String TERMS_FACET_PORTLET =
             "nl_deltares_search_facet_terms_TermsFacetPortlet";
 
