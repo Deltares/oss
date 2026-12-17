@@ -65,6 +65,7 @@ public class BrevoUtilsImpl implements NewslettersUtils {
         }
 
         if (emailAddress != null) setNewsletterSelection(emailAddress, newsletterSelections);
+        newsletterSelections.sort(Comparator.comparing(NewsletterSelection::getName));
         return newsletterSelections;
     }
 

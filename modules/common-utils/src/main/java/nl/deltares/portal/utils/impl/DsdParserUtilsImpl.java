@@ -1,9 +1,5 @@
 package nl.deltares.portal.utils.impl;
 
-import com.liferay.asset.kernel.model.AssetEntry;
-import com.liferay.asset.kernel.model.AssetLink;
-import com.liferay.asset.kernel.service.AssetEntryLocalService;
-import com.liferay.asset.kernel.service.AssetLinkLocalService;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.service.JournalArticleLocalServiceUtil;
@@ -40,12 +36,6 @@ public class DsdParserUtilsImpl implements DsdParserUtils{
     DsdJournalArticleUtils dsdJournalArticleUtils;
 
     @Reference
-    AssetLinkLocalService assetLinkLocalServiceUtil;
-
-    @Reference
-    AssetEntryLocalService assetEntryLocalServiceUtil;
-
-    @Reference
     LayoutUtils layoutUtils;
 
     @Reference
@@ -64,30 +54,6 @@ public class DsdParserUtilsImpl implements DsdParserUtils{
             throw new PortalException(String.format("Article %s is not a valid DSD Event", article.getTitle()));
         }
         return (Event) eventArticle;
-    }
-
-    @Override
-    public List<String> getRelatedArticles(long siteId, String articleId) throws PortalException {
-
-        final JournalArticle article = dsdJournalArticleUtils.getJournalArticle(siteId, articleId);
-
-        final List<String> relatedArticles = new ArrayList<>();
-
-        final long primaryKey = article.getResourcePrimKey();
-        final AssetEntry assetEntry = assetEntryLocalServiceUtil.fetchEntry(JournalArticle.class.getName(), primaryKey);
-        if (assetEntry == null) return Collections.emptyList();
-        final long entryId = assetEntry.getEntryId();
-        final List<AssetLink> relatedAssets = assetLinkLocalServiceUtil.getDirectLinks(entryId);
-        for (AssetLink relatedAsset : relatedAssets) {
-            final long relatedEntryId = relatedAsset.getEntryId2();
-            final AssetEntry relatedEntry = assetEntryLocalServiceUtil.fetchEntry(relatedEntryId);
-            if (relatedEntry == null) continue;
-            final long relatedClassPK = relatedEntry.getClassPK();
-            final JournalArticle journalArticle = dsdJournalArticleUtils.getLatestArticle(relatedClassPK);
-            if (journalArticle == null) continue;
-            relatedArticles.add(journalArticle.getArticleId());
-        }
-        return relatedArticles;
     }
 
     @Override
@@ -248,55 +214,61 @@ public class DsdParserUtilsImpl implements DsdParserUtils{
             LOG.warn(String.format("Article %s has invalid structure key %s", journalArticle.getTitle(), parseStructureKey));
         }
 
-        switch (dsd_structure_key){
-            case Session:
-                article = new SessionRegistration(journalArticle, this, dsdJournalArticleUtils, locale);
-                break;
-            case Bustransfer:
-                article = new BusTransfer(journalArticle, this, dsdJournalArticleUtils, locale);
-                break;
-            case Dinner:
-                article = new DinnerRegistration(journalArticle, this, dsdJournalArticleUtils, locale);
-                break;
-            case Licensefile:
-                article = new LicenseFile(journalArticle, this, dsdJournalArticleUtils, locale);
-                break;
-            case Location:
-                article = new Location(journalArticle, this, dsdJournalArticleUtils, locale);
-                break;
-            case Eventlocation:
-                article = new EventLocation(journalArticle, this, dsdJournalArticleUtils, locale);
-                break;
-            case Building:
-                article = new Building(journalArticle, this, dsdJournalArticleUtils, locale);
-                break;
-            case Room:
-                article = new Room(journalArticle, this, dsdJournalArticleUtils, locale);
-                break;
-            case Expert:
-                article = new Expert(journalArticle, this, dsdJournalArticleUtils, locale);
-                break;
-            case Event:
-                article = new Event(journalArticle, this, dsdJournalArticleUtils, locale);
-                break;
-            case Presentation:
-                article = new Presentation(journalArticle, this, dsdJournalArticleUtils, locale);
-                return article;
-            case Download:
-                article = new Download(journalArticle, this, dsdJournalArticleUtils, layoutUtils, locale);
-                return article;
-            case Downloadgroup:
-                article = new DownloadGroup(journalArticle, this, dsdJournalArticleUtils, layoutUtils, locale);
-                return article;
-            case Subscription:
-                article = new Subscription(journalArticle, this, dsdJournalArticleUtils, locale);
-                return article;
-            case Terms:
-                article = new Terms(journalArticle, this, dsdJournalArticleUtils, locale);
-                return article;
-            default:
-                article = new GenericArticle(journalArticle, this, dsdJournalArticleUtils, locale);
+        try {
+            switch (dsd_structure_key){
+                case Session:
+                    article = new SessionRegistration(journalArticle, this, dsdJournalArticleUtils, locale);
+                    break;
+                case Bustransfer:
+                    article = new BusTransfer(journalArticle, this, dsdJournalArticleUtils, locale);
+                    break;
+                case Dinner:
+                    article = new DinnerRegistration(journalArticle, this, dsdJournalArticleUtils, locale);
+                    break;
+                case Licensefile:
+                    article = new LicenseFile(journalArticle, this, dsdJournalArticleUtils, locale);
+                    break;
+                case Location:
+                    article = new Location(journalArticle, this, dsdJournalArticleUtils, locale);
+                    break;
+                case Eventlocation:
+                    article = new EventLocation(journalArticle, this, dsdJournalArticleUtils, locale);
+                    break;
+                case Building:
+                    article = new Building(journalArticle, this, dsdJournalArticleUtils, locale);
+                    break;
+                case Room:
+                    article = new Room(journalArticle, this, dsdJournalArticleUtils, locale);
+                    break;
+                case Expert:
+                    article = new Expert(journalArticle, this, dsdJournalArticleUtils, locale);
+                    break;
+                case Event:
+                    article = new Event(journalArticle, this, dsdJournalArticleUtils, locale);
+                    break;
+                case Presentation:
+                    article = new Presentation(journalArticle, this, dsdJournalArticleUtils, locale);
+                    return article;
+                case Download:
+                    article = new Download(journalArticle, this, dsdJournalArticleUtils, layoutUtils, locale);
+                    return article;
+                case Downloadgroup:
+                    article = new DownloadGroup(journalArticle, this, dsdJournalArticleUtils, layoutUtils, locale);
+                    return article;
+                case Subscription:
+                    article = new Subscription(journalArticle, this, dsdJournalArticleUtils, locale);
+                    return article;
+                case Terms:
+                    article = new Terms(journalArticle, this, dsdJournalArticleUtils, locale);
+                    return article;
+                default:
+                    article = new GenericArticle(journalArticle, this, dsdJournalArticleUtils, locale);
+            }
+        } catch (Exception e){
+            LOG.warn(String.format("Failed to parse DsdArticle %s (%s)", journalArticle.getTitle(), journalArticle.getArticleId()), e);
+            return null;
         }
+
         if (cache != null){
             cache.putArticle(journalArticle, article);
         }
