@@ -13,15 +13,54 @@ public class DsdArticleComparator extends OrderByComparator<DsdArticle> implemen
     @Override
     public int compare(DsdArticle dsdo1, DsdArticle dsdo2) {
 
+        if (dsdo1 == null) {
+            return dsdo2 == null ? 0 : -1;
+        }
+        if (dsdo2 == null) {
+            return 1;
+        }
+
         if (dsdo1 instanceof Registration && dsdo2 instanceof Registration) {
-            return ((Registration) dsdo1).getStartTime().compareTo(((Registration) dsdo2).getStartTime());
+            java.util.Date startTime1 = ((Registration) dsdo1).getStartTime();
+            java.util.Date startTime2 = ((Registration) dsdo2).getStartTime();
+            if (startTime1 == null) {
+                return startTime2 == null ? 0 : 1;
+            }
+            if (startTime2 == null) {
+                return -1;
+            }
+            return startTime1.compareTo(startTime2);
         } else if (dsdo1 instanceof Event && dsdo2 instanceof Event) {
-            return ((Event) dsdo1).getStartTime().compareTo(((Event) dsdo2).getStartTime());
+            java.util.Date startTime1 = ((Event) dsdo1).getStartTime();
+            java.util.Date startTime2 = ((Event) dsdo2).getStartTime();
+            if (startTime1 == null) {
+                return startTime2 == null ? 0 : 1;
+            }
+            if (startTime2 == null) {
+                return -1;
+            }
+            return startTime1.compareTo(startTime2);
         } else if (dsdo1 instanceof Download && dsdo2 instanceof Download) {
-            return ((Download) dsdo1).getFileName().compareTo(((Download) dsdo2).getFileName());
+            String fileName1 = ((Download) dsdo1).getFileName();
+            String fileName2 = ((Download) dsdo2).getFileName();
+            if (fileName1 == null) {
+                return fileName2 == null ? 0 : 1;
+            }
+            if (fileName2 == null) {
+                return -1;
+            }
+            return fileName1.compareTo(fileName2);
         }
 //reverse order
-        return dsdo1.getTitle().compareTo(dsdo2.getTitle());
+        String title1 = dsdo1.getTitle();
+        String title2 = dsdo2.getTitle();
+        if (title1 == null) {
+            return title2 == null ? 0 : 1;
+        }
+        if (title2 == null) {
+            return -1;
+        }
+        return title1.compareTo(title2);
     }
 
 
