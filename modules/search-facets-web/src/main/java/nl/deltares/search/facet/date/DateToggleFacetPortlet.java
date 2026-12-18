@@ -45,12 +45,12 @@ public class DateToggleFacetPortlet extends MVCPortlet {
 
         ThemeDisplay themeDisplay = (ThemeDisplay) renderRequest.getAttribute(WebKeys.THEME_DISPLAY);
         // Try to get the start date from the session
-        String selection = FacetUtils.getRequestParameter("dateToggleFacetSelection", renderRequest);
+        String selection = (String) FacetUtils.getFromSession(themeDisplay.getPortletDisplay().getId(),"dateToggleFacetSelection", renderRequest);
 
         if (selection == null) {
-            selection = (String) FacetUtils.getFromSession(themeDisplay.getPortletDisplay().getId(),"dateToggleFacetSelection", renderRequest);
-        }
-        if (selection != null) {
+            //this is the default
+            FacetUtils.storeInSession(themeDisplay.getPortletDisplay().getId(),"dateToggleFacetSelection", "upcoming",  renderRequest);
+        } else {
             renderRequest.setAttribute("dateToggleFacetSelection", selection);
         }
         DateRangeFacetConfiguration configuration = getConfiguration(themeDisplay);

@@ -26,12 +26,9 @@ public class DateToggleFacetPortletSharedSearchContributor implements PortletSha
     public void contribute(PortletSharedSearchSettings portletSharedSearchSettings) {
 
         RenderRequest renderRequest = portletSharedSearchSettings.getRenderRequest();
-        String toggleSelection = FacetUtils.getRequestParameter(portletSharedSearchSettings.getPortletId(), "dateToggleFacetSelection", renderRequest);
+        String toggleSelection = (String) FacetUtils.getFromSession(portletSharedSearchSettings.getPortletId(), "dateToggleFacetSelection", renderRequest);
         if (toggleSelection == null) {
-            toggleSelection = (String) FacetUtils.getFromSession(portletSharedSearchSettings.getPortletId(), "dateToggleFacetSelection", renderRequest);
-        }
-        if (toggleSelection == null) {
-            toggleSelection = "upcoming";
+            return;
         }
         String dateFieldName = "registrationDate";
         try {

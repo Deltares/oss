@@ -24,9 +24,9 @@
     <aui:select
             name="dateToggleFacetSelection"
             type="select"
-            label="<%=(title)%>"  value="<%= selection  %>">
-        <aui:option value="upcoming" label ="facet.selection-facet.label.upcoming" />
-        <aui:option value="past" label ="facet.selection-facet.label.past" />
+            label="<%=(title)%>" >
+        <aui:option value="upcoming" label ="facet.selection-facet.label.upcoming" selected='<%= selection.equals("upcoming")%>' />
+        <aui:option value="past" label ="facet.selection-facet.label.past" selected='<%=selection.equals("past")%>'/>
     </aui:select>
 </aui:form>
 
