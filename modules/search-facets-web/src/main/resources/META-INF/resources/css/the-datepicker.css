@@ -50,6 +50,7 @@ body.the-datepicker-page {
   line-height: 1em;
   box-sizing: border-box;
   overflow-y: auto;
+  position: fixed;
 }
 .the-datepicker__main.the-datepicker__main--darkmode {
   background-color: #000;
@@ -285,7 +286,7 @@ body.the-datepicker-page {
   animation-fill-mode: both;
 }
 .the-datepicker__deselect {
-  position: absolute;
+  position: fixed;
 }
 .the-datepicker__deselect .the-datepicker__deselect-button {
   position: relative;

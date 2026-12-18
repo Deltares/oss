@@ -1,5 +1,7 @@
 package nl.deltares.search.facet.date;
 
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
@@ -7,6 +9,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import nl.deltares.search.constans.SearchModuleKeys;
+import nl.deltares.search.facet.checkbox.SwitchFacetPortletSharedSearchContributor;
 import nl.deltares.search.util.FacetUtils;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -42,6 +45,8 @@ import java.time.format.DateTimeFormatter;
 )
 public class DateRangeFacetPortlet extends MVCPortlet {
 
+    private static final Log LOG = LogFactoryUtil.getLog(DateRangeFacetPortlet.class);
+
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     public void submitForm(ActionRequest actionRequest, ActionResponse actionResponse) {
@@ -68,17 +73,11 @@ public class DateRangeFacetPortlet extends MVCPortlet {
     public void render(RenderRequest renderRequest, RenderResponse renderResponse) throws IOException, PortletException {
 
         ThemeDisplay themeDisplay = (ThemeDisplay) renderRequest.getAttribute(WebKeys.THEME_DISPLAY);
-        // Try to get the start date from the session
-        String startDate = FacetUtils.getRequestParameter("startDate", renderRequest);
-        if (startDate == null) {
-            startDate = (String) FacetUtils.getFromSession(themeDisplay.getPortletDisplay().getId(), "startDate", renderRequest);
-        }
-        // Try to get the end date from the session
-        String endDate = FacetUtils.getRequestParameter("endDate", renderRequest);
-        if (endDate == null) {
-            endDate = (String) FacetUtils.getFromSession(themeDisplay.getPortletDisplay().getId(), "endDate", renderRequest);
-        }
         final String portletId = themeDisplay.getPortletDisplay().getId();
+        // Try to get the start date from the session
+        String startDate = (String) FacetUtils.getFromSession(portletId, "startDate", renderRequest);
+        // Try to get the end date from the session
+        String endDate = (String) FacetUtils.getFromSession(portletId, "endDate", renderRequest);
 
         DateRangeFacetConfiguration _configuration;
         try {
@@ -104,7 +103,7 @@ public class DateRangeFacetPortlet extends MVCPortlet {
             renderRequest.setAttribute("darkModus", _configuration.darkModus());
             renderRequest.setAttribute("title", _configuration.title());
         } catch (ConfigurationException e) {
-            //
+            LOG.warn("Error getting DateRangeFacet configuration!",e);
         }
         if (startDate != null) {
             renderRequest.setAttribute("startDate", startDate);
