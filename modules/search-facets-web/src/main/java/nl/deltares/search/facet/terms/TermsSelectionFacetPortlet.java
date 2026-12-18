@@ -51,10 +51,7 @@ public class TermsSelectionFacetPortlet extends MVCPortlet {
         String picklistExternalIdentifier = configuration.picklistExternalIdentifier();
 
         //First retrieve from request URL then try from session.
-        String selection = ParamUtil.getString(renderRequest, "terms-selection-facet-" + picklistExternalIdentifier);
-        if (selection == null || selection.isEmpty()) {
-            selection = (String) FacetUtils.getFromSession(themeDisplay.getPortletDisplay().getId(), picklistExternalIdentifier, renderRequest);
-        }
+        String selection = (String) FacetUtils.getFromSession(themeDisplay.getPortletDisplay().getId(), picklistExternalIdentifier, renderRequest);
         if (selection != null) {
             renderRequest.setAttribute("selection", selection);
         }
@@ -83,7 +80,7 @@ public class TermsSelectionFacetPortlet extends MVCPortlet {
         final String id = configuration.picklistExternalIdentifier();
 
         String selection = ParamUtil.getString(actionRequest, "terms-selection-facet-" + id);
-        if ("".equals(selection)) {
+        if (selection == null || selection.isEmpty()) {
             FacetUtils.removeFromSession(themeDisplay.getPortletDisplay().getId(), id, actionRequest);
         } else {
             FacetUtils.storeInSession(themeDisplay.getPortletDisplay().getId(), id, selection, actionRequest);

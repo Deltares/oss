@@ -10,8 +10,6 @@ import nl.deltares.search.constans.SearchModuleKeys;
 import nl.deltares.search.util.FacetUtils;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
-
-import java.util.Locale;
 import java.util.Map;
 
 @Component(
@@ -37,11 +35,8 @@ public class SelectionFacetPortletSharedSearchContributor implements PortletShar
         if (portalCache == null) {
             return;
         }
-        final String structureName = (String) portalCache.get("structureName");
         final String fieldName = (String) portalCache.get("fieldName");
         final String name = (String) portalCache.get("name");
-        final Long groupId = (Long) portalCache.get("groupId");
-        final Locale siteDefaultLocale = (Locale) portalCache.get("siteDefaultLocale");
 
         //check for parameter is in namespace of searchResultsPortlet
         String selection = (String) FacetUtils.getFromSession(

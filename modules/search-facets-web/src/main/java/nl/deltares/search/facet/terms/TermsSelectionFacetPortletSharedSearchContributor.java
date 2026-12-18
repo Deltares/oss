@@ -13,8 +13,6 @@ import nl.deltares.search.util.FacetUtils;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
-import java.util.Optional;
-
 @Component(
         immediate = true,
         property = {
@@ -37,10 +35,8 @@ public class TermsSelectionFacetPortletSharedSearchContributor implements Portle
         }
         String id = termsPortletConfiguration.picklistExternalIdentifier();
         //check for parameter is in namespace of searchResultsPortlet
-        Optional<String> selectionOptional = portletSharedSearchSettings.getParameterOptional(id);
-        //check for parameter is in namespace of searchResultsPortlet
-        String selection = selectionOptional.orElseGet(() -> (String) FacetUtils.getFromSession(
-                portletSharedSearchSettings.getPortletId(), id, portletSharedSearchSettings.getRenderRequest()));
+        String selection = (String) FacetUtils.getFromSession(
+                portletSharedSearchSettings.getPortletId(), id, portletSharedSearchSettings.getRenderRequest());
         if (selection == null || selection.isEmpty()) {
             return;
         }

@@ -35,10 +35,10 @@
     <aui:select
             name='<%= "terms-selection-facet-" + ( id )%>'
             type="select"
-            label="<%=(title)%>"  value="<%= selection  %>">
-        <aui:option value="" label ="facet.selection-facet.label.select" />
+            label="<%=(title)%>" >
+        <aui:option value="" label ="facet.selection-facet.label.select" selected="<%=selection == null || selection.isEmpty()%>"/>
         <% for (String selectionValue : selectionMap.keySet()) { %>
-        <aui:option value="<%=selectionValue%>" label ="<%=selectionMap.get(selectionValue)%>" />
+        <aui:option value="<%=selectionValue%>" label ="<%=selectionMap.get(selectionValue)%>" selected="<%=selectionValue.equals(selection)%>"/>
         <%}%>
     </aui:select>
 </aui:form>
@@ -51,5 +51,6 @@
         var form = document.querySelector('form[name="<portlet:namespace />selectionFacetForm"]')
         form.submit();
     });
+
 </aui:script>
 <% } %>
