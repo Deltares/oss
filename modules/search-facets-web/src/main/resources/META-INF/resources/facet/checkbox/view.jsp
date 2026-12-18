@@ -1,5 +1,3 @@
-<%@ page import="nl.deltares.search.util.FacetUtils" %>
-<%@ page import="java.util.Map" %>
 <%@ include file="/META-INF/resources/init.jsp" %>
 
 <%
@@ -9,7 +7,6 @@
 	String visibleAttribute = (String) request.getAttribute("visible");
 	boolean visible = Boolean.parseBoolean(visibleAttribute);
 	String selection = (String)request.getAttribute("selection");
-	final Map<String, String> yesNoFieldOptions = FacetUtils.getYesNoFieldOptions();
 
 	if (selection == null) {
 		selection = "";
@@ -29,9 +26,8 @@
 			cssClass='select'
 			label='<%=(title)%>' >
 		<aui:option value="" label ="facet.selection-facet.label.select" />
-		<% for (String selectionValue : yesNoFieldOptions.keySet()) { %>
-		<aui:option value='<%=selectionValue%>'  label ='<%=(yesNoFieldOptions.get(selectionValue))%>' />
-		<%}%>
+		<aui:option value="true" label ="facet.checkbox.yes" />
+		<aui:option value="false" label ="facet.checkbox.no" />
 	</aui:select>
 </aui:form>
 
