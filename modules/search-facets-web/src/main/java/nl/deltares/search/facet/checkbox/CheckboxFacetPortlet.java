@@ -45,7 +45,7 @@ public class CheckboxFacetPortlet extends MVCPortlet {
         CheckboxFacetConfiguration configuration = getConfiguration(themeDisplay);
         String name = configuration.structureName() + '-' + configuration.fieldName();
         String selection = ParamUtil.getString(actionRequest, "checkbox-facet-" + name);
-        if ("undefined".equals(selection)) {
+        if (selection == null || selection.isEmpty()) {
             FacetUtils.removeFromSession(themeDisplay.getPortletDisplay().getId(), name, actionRequest);
         } else {
             FacetUtils.storeInSession(themeDisplay.getPortletDisplay().getId(), name, selection, actionRequest);
@@ -59,29 +59,19 @@ public class CheckboxFacetPortlet extends MVCPortlet {
         CheckboxFacetConfiguration configuration = getConfiguration(themeDisplay);
 
         final boolean visible = Boolean.parseBoolean(configuration.visible());
-        if (!visible) {
-            renderRequest.setAttribute(WebKeys.PORTLET_CONFIGURATOR_VISIBILITY, false);
-        }
-
-        renderRequest.setAttribute("title", configuration.title());
-
+        renderRequest.setAttribute("visible", configuration.visible());
+        renderRequest.setAttribute("term", configuration.fieldName());
         String name = configuration.structureName() + '-' + configuration.fieldName();
-        renderRequest.setAttribute("name", name);
-        String selection = FacetUtils.getRequestParameter(name, renderRequest);
-        if (selection == null) {
-            selection = (String) FacetUtils.getFromSession(themeDisplay.getPortletDisplay().getId(), name, renderRequest);
+        if (visible) {
+            renderRequest.setAttribute("title", configuration.title());
+            renderRequest.setAttribute("name", name);
+            String selection = (String) FacetUtils.getFromSession(themeDisplay.getPortletDisplay().getId(), name, renderRequest);
+            renderRequest.setAttribute("selection", selection);
+        } else {
+            renderRequest.setAttribute(WebKeys.PORTLET_CONFIGURATOR_VISIBILITY, false);
+            renderRequest.setAttribute("selection", configuration.defaultValue());
+            FacetUtils.storeInSession(themeDisplay.getPortletDisplay().getId(), name, configuration.defaultValue(), renderRequest);
         }
-
-        if (selection == null) {
-            if (!visible){
-                boolean defaultValue = Boolean.parseBoolean(configuration.defaultValue());
-                selection = FacetUtils.serializeYesNo(defaultValue);
-
-            } else {
-                FacetUtils.removeFromSession(themeDisplay.getPortletDisplay().getId(), name, renderRequest);
-            }
-        }
-        renderRequest.setAttribute("selection", selection);
         super.render(renderRequest, renderResponse);
     }
 

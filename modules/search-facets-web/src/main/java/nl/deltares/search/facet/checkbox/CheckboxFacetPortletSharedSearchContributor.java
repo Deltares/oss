@@ -1,9 +1,9 @@
 package nl.deltares.search.facet.checkbox;
 
-import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.module.configuration.ConfigurationProvider;
-import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchContributor;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchSettings;
 import nl.deltares.portal.utils.DsdJournalArticleUtils;
@@ -12,9 +12,6 @@ import nl.deltares.search.util.FacetUtils;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
-import java.util.Locale;
-import java.util.Optional;
-
 @Component(
         immediate = true,
         property = "javax.portlet.name=" + SearchModuleKeys.CHECKBOX_FACET_PORTLET,
@@ -22,12 +19,10 @@ import java.util.Optional;
 )
 public class CheckboxFacetPortletSharedSearchContributor implements PortletSharedSearchContributor {
 
+    private static final Log LOG = LogFactoryUtil.getLog(CheckboxFacetPortletSharedSearchContributor.class);
 
     @Override
     public void contribute(PortletSharedSearchSettings portletSharedSearchSettings) {
-        final Group scopeGroup = portletSharedSearchSettings.getThemeDisplay().getScopeGroup();
-        long groupId = scopeGroup.getGroupId();
-        final Locale siteDefaultLocale = LocaleUtil.fromLanguageId(scopeGroup.getDefaultLanguageId());
         CheckboxFacetConfiguration checkboxFacetConfiguration;
         try {
             checkboxFacetConfiguration = _configurationProvider.getPortletInstanceConfiguration(
@@ -40,32 +35,26 @@ public class CheckboxFacetPortletSharedSearchContributor implements PortletShare
         String structureName = checkboxFacetConfiguration.structureName();
         String fieldName = checkboxFacetConfiguration.fieldName();
         String name = structureName + '-' + fieldName; //important to use '-' because this translates to JSP id
-        boolean defaultValue = Boolean.parseBoolean(checkboxFacetConfiguration.defaultValue());
 
-        Optional<String> selectionOptional = portletSharedSearchSettings.getParameterOptional(name);
-        //check for parameter is in namespace of searchResultsPortlet
-
-        String selection = selectionOptional.orElseGet(() -> (String) FacetUtils.getFromSession(
-                portletSharedSearchSettings.getPortletId(),
-                name, portletSharedSearchSettings.getRenderRequest()));
-        final boolean option;
-        if (selection == null){
-            if (Boolean.parseBoolean(checkboxFacetConfiguration.visible())){
-                return; //nothing selected so do not filter.
-            }
-            option = defaultValue;
-        } else {
-            option = Boolean.TRUE.equals(FacetUtils.parseYesNo(selection));
+        String selection = (String) FacetUtils.getFromSession(portletSharedSearchSettings.getPortletId(),
+                name, portletSharedSearchSettings.getRenderRequest());
+        if (selection == null || selection.isEmpty()) {
+            return; //nothing selected so do not filter.
         }
 
-        if (explicit) {
-            //look only for article containing the search field
-            _dsdJournalArticleUtils.queryDdmFieldValue(groupId, fieldName, Boolean.toString(option), new String[]{structureName},
-                    portletSharedSearchSettings.getSearchContext(), siteDefaultLocale);
-        } else {
-            //exclude all articles containing the opposite value, allowing all articles without value to pass through
-            _dsdJournalArticleUtils.queryExcludeDdmFieldValue(groupId, fieldName, Boolean.toString(!option), new String[]{structureName},
-                    portletSharedSearchSettings.getSearchContext(), siteDefaultLocale);
+        try {
+
+            if (explicit) {
+                _dsdJournalArticleUtils.addTermFacet(portletSharedSearchSettings,
+                        fieldName, selection, false, false, true);
+            } else {
+                //Exclude to opposite
+                boolean option = Boolean.parseBoolean(selection);
+                _dsdJournalArticleUtils.addTermFacet(portletSharedSearchSettings,
+                        fieldName, Boolean.toString(!option), true, false, true);
+            }
+        } catch (Exception e) {
+            LOG.warn(e);
         }
 
     }

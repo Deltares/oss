@@ -3,14 +3,18 @@
 <%@ include file="/META-INF/resources/init.jsp" %>
 
 <%
-	String name = (String) renderRequest.getAttribute("name");
-	String title = (String) renderRequest.getAttribute("title");
-	String selection = (String)renderRequest.getAttribute("selection");
+	String name = (String) request.getAttribute("name");
+	String term = (String) request.getAttribute("term");
+	String title = (String) request.getAttribute("title");
+	String visibleAttribute = (String) request.getAttribute("visible");
+	boolean visible = Boolean.parseBoolean(visibleAttribute);
+	String selection = (String)request.getAttribute("selection");
 	final Map<String, String> yesNoFieldOptions = FacetUtils.getYesNoFieldOptions();
 
 	if (selection == null) {
-		selection = "undefined";
+		selection = "";
 	}
+	if (visible) {
 %>
 
 <liferay-portlet:actionURL
@@ -24,7 +28,7 @@
 			type="select"
 			cssClass='select'
 			label='<%=(title)%>' >
-		<aui:option value="undefined" label ="facet.selection-facet.label.select" />
+		<aui:option value="" label ="facet.selection-facet.label.select" />
 		<% for (String selectionValue : yesNoFieldOptions.keySet()) { %>
 		<aui:option value='<%=selectionValue%>'  label ='<%=(yesNoFieldOptions.get(selectionValue))%>' />
 		<%}%>
@@ -45,3 +49,9 @@
         });
     }
 </aui:script>
+<% } else { %>
+
+	<div class="alert alert-info text-center">
+		<liferay-ui:message key="facet.switch.caption" arguments="<%= new String[]{term, selection} %>"/>
+	</div>
+<% } %>
