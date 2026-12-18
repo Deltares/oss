@@ -9,15 +9,18 @@ import com.liferay.portal.kernel.portlet.LiferayPortletRequest;
 import com.liferay.portal.kernel.portlet.PortletRequestModel;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
-
 import javax.portlet.PortletRequest;
 import javax.portlet.PortletResponse;
 import javax.portlet.PortletSession;
 import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
+import java.util.List;
 
 public class FacetUtils {
 
     private static final Log LOG = LogFactoryUtil.getLog(FacetUtils.class);
+
+    private final static List<String> clearFacetSessionIds = new ArrayList<>();
 
     public static JournalArticleDisplay getArticleDisplay(PortletRequest portletRequest, PortletResponse portletResponse,
                                                           String ddmTemplateKey, long groupId, String articleId, ThemeDisplay themeDisplay) {
@@ -81,4 +84,16 @@ public class FacetUtils {
         portletSession.removeAttribute("LIFERAY_SHARED_FACET_" + portletId + fieldName, PortletSession.APPLICATION_SCOPE);
     }
 
+    public static void addClearFacetIdentifier(String facetSessionId){
+        if (!clearFacetSessionIds.contains(facetSessionId)) {
+            clearFacetSessionIds.add(facetSessionId);
+        }
+    }
+
+    public static void clearFacetSelections(PortletRequest request) {
+        for (String id : clearFacetSessionIds) {
+            FacetUtils.removeFromSession(id, "", request);
+        }
+        clearFacetSessionIds.clear();
+    }
 }

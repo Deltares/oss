@@ -6,7 +6,6 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 import nl.deltares.search.constans.SearchModuleKeys;
-import nl.deltares.search.facet.selection.SelectionFacetConfiguration;
 import nl.deltares.search.util.FacetUtils;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -48,10 +47,10 @@ public class ClearFacetPortlet extends MVCPortlet {
         ClearFacetConfiguration configuration;
         try {
             configuration = _configurationProvider.getPortletInstanceConfiguration(
-                    ClearFacetConfiguration.class, themeDisplay.getLayout(),  themeDisplay.getPortletDisplay().getId());
+                    ClearFacetConfiguration.class, themeDisplay.getLayout(), themeDisplay.getPortletDisplay().getId());
             renderRequest.setAttribute("caption", configuration.caption());
         } catch (ConfigurationException e) {
-            throw new PortletException(String.format("Could not get configuration for portlet '%s': %s",  themeDisplay.getPortletDisplay().getId(), e.getMessage()), e);
+            throw new PortletException(String.format("Could not get configuration for portlet '%s': %s", themeDisplay.getPortletDisplay().getId(), e.getMessage()), e);
         }
 
         super.render(renderRequest, renderResponse);
@@ -59,9 +58,12 @@ public class ClearFacetPortlet extends MVCPortlet {
 
     @SuppressWarnings("unused")
     public void submitForm(ActionRequest actionRequest, ActionResponse actionResponse) throws PortletException {
-        FacetUtils.clearFacetSelection(actionRequest);
+        ThemeDisplay themeDisplay = (ThemeDisplay) actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
+        FacetUtils.clearFacetSelections(actionRequest);
     }
 
     @Reference
     ConfigurationProvider _configurationProvider;
+
+
 }

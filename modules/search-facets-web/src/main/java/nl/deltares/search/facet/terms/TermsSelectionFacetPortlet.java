@@ -42,7 +42,6 @@ import java.util.Map;
 )
 public class TermsSelectionFacetPortlet extends MVCPortlet {
 
-
     @Override
     public void render(RenderRequest renderRequest, RenderResponse renderResponse) throws IOException, PortletException {
 
@@ -84,20 +83,27 @@ public class TermsSelectionFacetPortlet extends MVCPortlet {
             FacetUtils.removeFromSession(themeDisplay.getPortletDisplay().getId(), id, actionRequest);
         } else {
             FacetUtils.storeInSession(themeDisplay.getPortletDisplay().getId(), id, selection, actionRequest);
+            FacetUtils.addClearFacetIdentifier(themeDisplay.getPortletDisplay().getId() + id);
         }
     }
 
     private TermsFacetConfiguration getConfiguration(ThemeDisplay themeDisplay) throws PortletException {
+       return getConfiguration(themeDisplay, themeDisplay.getPortletDisplay().getId());
+    }
+
+    private TermsFacetConfiguration getConfiguration(ThemeDisplay themeDisplay, String portletId) throws PortletException {
         try {
-            return  _configurationProvider.getPortletInstanceConfiguration(TermsFacetConfiguration.class, themeDisplay.getLayout(), themeDisplay.getPortletDisplay().getId());
+            return  _configurationProvider.getPortletInstanceConfiguration(TermsFacetConfiguration.class, themeDisplay.getLayout(), portletId);
         } catch (ConfigurationException e) {
             throw new PortletException(String.format("Could not get configuration : %s", e.getMessage()), e);
         }
     }
+
     @Reference
     ConfigurationProvider _configurationProvider;
 
     @Reference
     DsdJournalArticleUtils dsdJournalArticleUtils;
+
 
 }

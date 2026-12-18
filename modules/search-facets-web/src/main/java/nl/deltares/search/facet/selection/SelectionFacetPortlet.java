@@ -115,6 +115,7 @@ public class SelectionFacetPortlet extends MVCPortlet {
             FacetUtils.removeFromSession(themeDisplay.getPortletDisplay().getId(), name, actionRequest);
         } else {
             FacetUtils.storeInSession(themeDisplay.getPortletDisplay().getId(), name, selection, actionRequest);
+            FacetUtils.addClearFacetIdentifier(themeDisplay.getPortletDisplay().getId() + name);
         }
     }
 

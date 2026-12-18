@@ -9,7 +9,6 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import nl.deltares.search.constans.SearchModuleKeys;
-import nl.deltares.search.facet.checkbox.SwitchFacetPortletSharedSearchContributor;
 import nl.deltares.search.util.FacetUtils;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -58,6 +57,7 @@ public class DateRangeFacetPortlet extends MVCPortlet {
             FacetUtils.removeFromSession(themeDisplay.getPortletDisplay().getId(),"startDate", actionRequest);
         } else {
             FacetUtils.storeInSession(themeDisplay.getPortletDisplay().getId(),"startDate", startDate, actionRequest);
+            FacetUtils.addClearFacetIdentifier(themeDisplay.getPortletDisplay().getId() + "startDate");
         }
 
         String endDate = ParamUtil.getString(actionRequest, "endDate");
@@ -65,6 +65,7 @@ public class DateRangeFacetPortlet extends MVCPortlet {
             FacetUtils.removeFromSession(themeDisplay.getPortletDisplay().getId(),"endDate", actionRequest);
         } else {
             FacetUtils.storeInSession(themeDisplay.getPortletDisplay().getId(),"endDate", endDate, actionRequest);
+            FacetUtils.addClearFacetIdentifier(themeDisplay.getPortletDisplay().getId() + "endDate");
         }
 
     }
