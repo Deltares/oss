@@ -2,10 +2,10 @@
 <%@ include file="/META-INF/resources/init.jsp" %>
 
 <%
-	String name = (String) renderRequest.getAttribute("name");
-	String title = (String) renderRequest.getAttribute("title");
-	String selection = (String) renderRequest.getAttribute("selection");
-	Map<String, String> selectionMap = (Map) renderRequest.getAttribute("selectionMap");
+	String name = (String) request.getAttribute("name");
+	String title = (String) request.getAttribute("title");
+	String selection = (String) request.getAttribute("selection");
+	Map<String, String> selectionMap = (Map) request.getAttribute("selectionMap");
 %>
 
 <liferay-portlet:actionURL
@@ -18,10 +18,10 @@
 			name='<%="selection-facet-" + (name)%>'
 			type="select"
 			cssClass='select'
-			label="<%=title%>"  value="<%= selection  %>">
-		<aui:option value="undefined" label ="facet.selection-facet.label.select" />
+			label="<%=title%>" >
+		<aui:option value="" label ="facet.selection-facet.label.select" selected="<%=selection == null || selection.isEmpty() %>"/>
 		<% for (String selectionValue : selectionMap.keySet()) { %>
-			<aui:option value="<%=selectionValue%>" label ="<%=selectionMap.get(selectionValue)%>" />
+			<aui:option value="<%=selectionValue%>" label ="<%=selectionMap.get(selectionValue)%>" selected="<%=selectionValue.equals(selection)%>"/>
 		<%}%>
 	</aui:select>
 </aui:form>

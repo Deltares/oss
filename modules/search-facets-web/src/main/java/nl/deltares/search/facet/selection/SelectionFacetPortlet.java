@@ -111,7 +111,7 @@ public class SelectionFacetPortlet extends MVCPortlet {
         final String name = (String) configuration.get("name");
 
         String selection = ParamUtil.getString(actionRequest, "selection-facet-" + name);
-        if ("undefined".equals(selection)) {
+        if (selection == null || selection.isEmpty()) {
             FacetUtils.removeFromSession(themeDisplay.getPortletDisplay().getId(), name, actionRequest);
         } else {
             FacetUtils.storeInSession(themeDisplay.getPortletDisplay().getId(), name, selection, actionRequest);
@@ -130,10 +130,7 @@ public class SelectionFacetPortlet extends MVCPortlet {
         if (selectionMap != null && !selectionMap.isEmpty()) renderRequest.setAttribute("selectionMap", selectionMap);
 
         //First retrieve from request URL then try from session.
-        String selection = FacetUtils.getRequestParameter(name, renderRequest);
-        if (selection == null) {
-            selection = (String) FacetUtils.getFromSession(themeDisplay.getPortletDisplay().getId(), name, renderRequest);
-        }
+        String selection = (String) FacetUtils.getFromSession(themeDisplay.getPortletDisplay().getId(), name, renderRequest);
         if (selection != null) {
             renderRequest.setAttribute("selection", selection);
         }

@@ -1,5 +1,7 @@
 package nl.deltares.search.facet.selection;
 
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchContributor;
 import com.liferay.portal.search.web.portlet.shared.search.PortletSharedSearchSettings;
 import nl.deltares.portal.utils.DeltaresCacheUtils;
@@ -11,7 +13,6 @@ import org.osgi.service.component.annotations.Reference;
 
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 
 @Component(
         immediate = true,
@@ -19,6 +20,8 @@ import java.util.Optional;
         service = PortletSharedSearchContributor.class
 )
 public class SelectionFacetPortletSharedSearchContributor implements PortletSharedSearchContributor {
+
+    private static final Log LOG = LogFactoryUtil.getLog(SelectionFacetPortletSharedSearchContributor.class);
 
     @Reference
     private DeltaresCacheUtils deltaresCacheUtils;
@@ -40,16 +43,18 @@ public class SelectionFacetPortletSharedSearchContributor implements PortletShar
         final Long groupId = (Long) portalCache.get("groupId");
         final Locale siteDefaultLocale = (Locale) portalCache.get("siteDefaultLocale");
 
-        Optional<String> selectionOptional = portletSharedSearchSettings.getParameterOptional(name);
         //check for parameter is in namespace of searchResultsPortlet
-        String selection = selectionOptional.orElseGet(() -> (String) FacetUtils.getFromSession(
-                portletSharedSearchSettings.getPortletId(), name, portletSharedSearchSettings.getRenderRequest()));
-        if (selection == null) {
+        String selection = (String) FacetUtils.getFromSession(
+                portletSharedSearchSettings.getPortletId(), name, portletSharedSearchSettings.getRenderRequest());
+        if (selection == null || selection.isEmpty()) {
             return;
         }
-
-        _dsdJournalArticleUtils.queryDdmFieldValue(groupId, fieldName, selection, new String[]{structureName},
-                portletSharedSearchSettings.getSearchContext(), siteDefaultLocale);
+        try {
+            _dsdJournalArticleUtils.addTermFacet(portletSharedSearchSettings,
+                    fieldName, selection, false, false, true);
+        } catch (Exception ex) {
+            LOG.warn(ex);
+        }
 
     }
 
