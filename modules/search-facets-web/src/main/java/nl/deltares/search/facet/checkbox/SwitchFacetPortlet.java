@@ -53,27 +53,27 @@ public class SwitchFacetPortlet extends MVCPortlet {
 
         ThemeDisplay themeDisplay = (ThemeDisplay) renderRequest.getAttribute(WebKeys.THEME_DISPLAY);
         SwitchFacetConfiguration configuration = getConfiguration(themeDisplay);
-
-        final boolean visible = Boolean.parseBoolean(configuration.visible());
-        if (!visible) {
-            renderRequest.setAttribute(WebKeys.PORTLET_CONFIGURATOR_VISIBILITY, false);
-        }
-
-        renderRequest.setAttribute("title", configuration.title());
-        renderRequest.setAttribute("inlineTitle", configuration.inlineTitle());
         String name = "switch-facet-" + configuration.termFieldName();
 
-        renderRequest.setAttribute("name", name);
+        final boolean visible = Boolean.parseBoolean(configuration.visible());
+        renderRequest.setAttribute("visible", configuration.visible());
+        renderRequest.setAttribute("term", configuration.termFieldName());
+        if (visible) {
+            renderRequest.setAttribute("title", configuration.title());
+            renderRequest.setAttribute("inlineTitle", configuration.inlineTitle());
+            renderRequest.setAttribute("name", name);
 
-        String selection = FacetUtils.getRequestParameter(name, renderRequest);
-        if (selection == null) {
-            selection = (String) FacetUtils.getFromSession(themeDisplay.getPortletDisplay().getId(), name, renderRequest);
+            String selection = (String) FacetUtils.getFromSession(themeDisplay.getPortletDisplay().getId(), name, renderRequest);
+            if (selection == null) {
+                selection = configuration.termValue().toLowerCase();
+                FacetUtils.storeInSession(themeDisplay.getPortletDisplay().getId(), name, selection, renderRequest);
+            }
+            renderRequest.setAttribute("selection", selection);
+        } else {
+            renderRequest.setAttribute(WebKeys.PORTLET_CONFIGURATOR_VISIBILITY, false);
+            renderRequest.setAttribute("selection", configuration.termValue());
+            FacetUtils.storeInSession(themeDisplay.getPortletDisplay().getId(), name, configuration.termValue().toLowerCase(), renderRequest);
         }
-
-        if (selection == null && !visible) {
-            selection = configuration.termValue();
-        }
-        renderRequest.setAttribute("selection", selection);
         super.render(renderRequest, renderResponse);
     }
 

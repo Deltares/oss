@@ -12,8 +12,6 @@ import nl.deltares.search.util.FacetUtils;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
-import java.util.Optional;
-
 @Component(
         immediate = true,
         property = "javax.portlet.name=" + SearchModuleKeys.SWITCH_FACET_PORTLET,
@@ -34,14 +32,9 @@ public class SwitchFacetPortletSharedSearchContributor implements PortletSharedS
             throw new RuntimeException(e);
         }
         String name = "switch-facet-" + configuration.termFieldName();
-        Optional<String> toggleSelection = portletSharedSearchSettings.getParameterOptional(name);
-        String selection = toggleSelection.orElseGet(() -> (String) FacetUtils.getFromSession(
+        String selection = (String) FacetUtils.getFromSession(
                 portletSharedSearchSettings.getPortletId(),
-                name, portletSharedSearchSettings.getRenderRequest()));
-
-        if (!Boolean.parseBoolean(configuration.visible())) {
-            selection = configuration.termValue();
-        }
+                name, portletSharedSearchSettings.getRenderRequest());
         if (selection == null || selection.isEmpty()) {
             return;
         }
