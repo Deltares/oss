@@ -28,14 +28,6 @@
 			label="<%= title %>" inlineLabel="<%=inlineTitle%>"/>
 </aui:form>
 
-<% } else { %>
-
-<div class="alert alert-info text-center">
-	<liferay-ui:message key="facet.switch.caption" arguments="<%= new String[]{term, selection} %>"/>
-</div>
-<%}%>
-
-<% if(visible) { %>
 <aui:script use="deltares-search-facet-util">
 
 	let facet = document.getElementById("<portlet:namespace /><%=name%>");
@@ -47,4 +39,9 @@
 		});
     }
 </aui:script>
+<% } else { %>
+
+<div class="alert alert-info text-center">
+	<liferay-ui:message key="facet.switch.caption" arguments="<%= new String[]{term, selection} %>"/>
+</div>
 <%}%>
