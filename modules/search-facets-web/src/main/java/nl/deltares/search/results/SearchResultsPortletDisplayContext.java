@@ -138,7 +138,9 @@ public class SearchResultsPortletDisplayContext implements Serializable {
             }
             try {
                 final AbsDsdArticle absDsdArticle = dsdParserUtils.toDsdArticle(registrationArticle);
-                articles.add(absDsdArticle);
+                if (absDsdArticle != null) {
+                    articles.add(absDsdArticle);
+                }
             } catch (PortalException e) {
                 LOG.warn("Error parsing DSD article " + registrationArticle.getTitle());
             }
