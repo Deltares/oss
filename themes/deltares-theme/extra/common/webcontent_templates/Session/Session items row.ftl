@@ -1,9 +1,7 @@
 <#assign dsdParserUtils = serviceLocator.findService("nl.deltares.portal.utils.DsdParserUtils") />
 <#assign sessionId = .vars['reserved-article-id'].getData() />
-<#assign urltitle=.vars['reserved-article-url-title'].data />
 <#assign displayContext = dsdParserUtils.getDSDArticleDisplayContextInstance(groupId, sessionId, themeDisplay) />
 <#assign session = displayContext.getDsdArticle() />
-<#assign eventImageUrl = session.getSmallImageURL(themeDisplay) />
 <#assign isEventPast><#if session.isEventInPast()>past-event<#else>upcoming-event</#if></#assign>
 
 <#assign startDayString = dateUtil.getDate(session.getStartTime(), "dd", locale) >
