@@ -53,14 +53,21 @@ public class RegistrationDisplayContext extends DSDArticleDisplayContext {
             }
         }
 
-        if (url != null && !url.toLowerCase().startsWith("http")) {
-            //Relative path
-            String portalUrl = getPortalUrl();
-            portalUrl += url;
-            return portalUrl;
-        } else {
+        if (url == null || url.toLowerCase().startsWith("http")) {
             return url;
         }
+
+        String portalUrl;
+        if (url.toLowerCase().startsWith("/documents")) {
+            //Relative path
+            portalUrl = getPortalUrl(false);
+
+        } else {
+            //Relative path
+            portalUrl = getPortalUrl();
+        }
+        portalUrl += url;
+        return portalUrl;
 
     }
 

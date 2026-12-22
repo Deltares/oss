@@ -133,7 +133,7 @@ public class DownloadFormPortlet extends MVCPortlet {
         if (!downloadIds.isEmpty()) {
             final List<Download> downloads = toDownloads(themeDisplay.getScopeGroupId(), downloadIds);
             request.setAttribute("downloads", downloads);
-            request.setAttribute("subscriptionSelections", getSubscriptionSelection(user.getEmailAddress()));
+            request.setAttribute("newsletterSelections", getSubscriptionSelection(user.getEmailAddress()));
             request.setAttribute("terms", getTerms(downloads));
             final boolean[] requiredTypes = getRequiredTypes(downloads);
             request.setAttribute("showLockTypes", requiredTypes[0]);
