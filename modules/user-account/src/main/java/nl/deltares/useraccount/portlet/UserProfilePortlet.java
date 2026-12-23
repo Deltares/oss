@@ -1,23 +1,22 @@
 package nl.deltares.useraccount.portlet;
 
-import com.liferay.document.library.kernel.exception.ImageSizeException;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.upload.UploadPortletRequest;
-import com.liferay.portal.kernel.util.*;
+import com.liferay.portal.kernel.util.HtmlUtil;
+import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.WebKeys;
 import nl.deltares.portal.utils.KeycloakUtils;
 import nl.deltares.useraccount.constants.UserProfilePortletKeys;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
 import javax.portlet.*;
-import java.io.*;
-import java.io.File;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -79,59 +78,6 @@ public class UserProfilePortlet extends MVCPortlet {
 
     }
 
-    /**
-     * Save user photo to database
-     *
-     * @param actionRequest  Save action
-     * @param actionResponse Save response
-     */
-    @SuppressWarnings("unused")
-    public void saveUserAvatar(ActionRequest actionRequest, ActionResponse actionResponse) {
-
-        ThemeDisplay themeDisplay = (ThemeDisplay) actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
-        User user = themeDisplay.getUser();
-
-        UploadPortletRequest uploadRequest = PortalUtil.getUploadPortletRequest(actionRequest);
-        try {
-            final File avatarFile = uploadRequest.getFile("image");
-            InputStream in = new BufferedInputStream(new FileInputStream(avatarFile));
-            final byte[] image = FileUtil.getBytes(in);
-
-            final User user1 = UserLocalServiceUtil.updatePortrait(user.getUserId(), image);
-            user.setPortraitId(user1.getPortraitId()); //force update so page will refresh
-            updateUserAvatar(actionRequest, user, avatarFile);
-        } catch (ImageSizeException e){
-            SessionErrors.add(actionRequest, "update-profile-failed", "Image size too large");
-        } catch (IOException | PortalException e) {
-            SessionErrors.add(actionRequest, "update-profile-failed", e.getMessage());
-        }
-
-    }
-
-    /**
-     * Save user photo to database
-     *
-     * @param actionRequest  Save action
-     * @param actionResponse Save response
-     */
-    @SuppressWarnings("unused")
-    public void deleteUserAvatar(ActionRequest actionRequest, ActionResponse actionResponse) {
-
-        ThemeDisplay themeDisplay = (ThemeDisplay) actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
-        User user = themeDisplay.getUser();
-
-        try {//Force updating user profile so page will refresh correctly
-            UserLocalServiceUtil.deletePortrait(user.getUserId());
-            user.setPortraitId(0);
-            UserLocalServiceUtil.updateUser(user);
-            keycloakUtils.deleteUserAvatar(user.getEmailAddress());
-            SessionMessages.add(actionRequest, "update-profile-success");
-        } catch (Exception e) {
-            SessionErrors.add(actionRequest, "update-profile-failed", e.getMessage());
-        }
-
-    }
-
 
     private Map<String, String> getUserAttributes(ActionRequest actionRequest) {
         Map<String, String> attributes = new HashMap<>();
@@ -176,13 +122,4 @@ public class UserProfilePortlet extends MVCPortlet {
 
     }
 
-    private void updateUserAvatar(ActionRequest actionRequest, User user,File avatarFile) {
-        try {
-            keycloakUtils.updateUserAvatar(user.getEmailAddress(), avatarFile);
-            SessionMessages.add(actionRequest, "update-profile-success");
-        } catch (Exception e) {
-            SessionErrors.add(actionRequest, "update-profile-failed", e.getMessage());
-        }
-
-    }
 }

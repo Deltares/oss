@@ -1,4 +1,3 @@
-<%@ page import="com.liferay.portal.kernel.exception.PortalException" %>
 <%@ page import="com.liferay.portal.kernel.model.Country" %>
 <%@ page import="com.liferay.portal.kernel.service.CountryServiceUtil" %>
 <%@ page import="com.liferay.portal.kernel.servlet.SessionErrors" %>
@@ -20,23 +19,12 @@
 
 <%
     Map<String, String> attributes = (Map) renderRequest.getAttribute("attributes");
-
-    String portraitURL = "";
-    try {
-        portraitURL = user.getPortraitURL(themeDisplay);
-    } catch (PortalException e) {
-//
-    }
 %>
 <portlet:renderURL var="viewURL">
     <portlet:param name="mvcPath" value="/userprofile.jsp"/>
 </portlet:renderURL>
 
 <portlet:actionURL name="saveUserProfile" var="saveUserProfileForm"/>
-
-<portlet:actionURL name="saveUserAvatar" var="saveUserAvatarForm"/>
-
-<portlet:actionURL name="deleteUserAvatar" var="deleteUserAvatarForm"/>
 
 <liferay-ui:success key="update-profile-success" message="">
     <liferay-ui:message key="update.profile.success" arguments="name of registration"/>
@@ -61,7 +49,7 @@
 </c:if>
 
 <aui:row>
-    <aui:col width="50">
+    <aui:col width="100">
 
         <span><liferay-ui:message key="userprofileform.userInfo"/></span>
 
@@ -138,30 +126,6 @@
                 </aui:button-row>
             </aui:fieldset>
         </aui:form>
-    </aui:col>
-
-
-    <aui:col width="50">
-        <span><liferay-ui:message key="userprofileform.userAvatar"/></span>
-        <aui:row>
-            <aui:col width="100"><img src="<%=portraitURL%>"></aui:col>
-        </aui:row>
-        <aui:form action="<%= saveUserAvatarForm %>" enctype="multipart/form-data">
-            <aui:fieldset>
-                <aui:row>
-                    <aui:col width="100">
-                        <aui:input label="" name="image" type="file" cssClass="button btn-lg btn-primary"/>
-                    </aui:col>
-                </aui:row>
-                <aui:button-row>
-                    <aui:button type="submit" name="updateAvatar" value="userprofileform.saveAvatar"/>
-                    <aui:button type="submit" name="deleteAvatar" value="userprofileform.deleteAvatar"
-                                href="<%=deleteUserAvatarForm%>"/>
-                    <aui:button type="submit" name="cancelAvatar" value="userprofileform.cancel" href="<%= viewURL %>"/>
-                </aui:button-row>
-            </aui:fieldset>
-        </aui:form>
-
     </aui:col>
 </aui:row>
 <aui:row>

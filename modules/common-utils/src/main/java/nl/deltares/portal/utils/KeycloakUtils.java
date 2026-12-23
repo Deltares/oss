@@ -6,15 +6,6 @@ import java.util.Map;
 
 public interface KeycloakUtils {
 
-    static String extractUsernameFromEmail(String email, int iteration) {
-        final String[] split = email.split("@");
-        final String username = split[0];
-        if (iteration == 0) {
-            return username;
-        }
-        return username + "_" + (iteration - 1);
-    }
-
     enum ATTRIBUTES {
         org_address,
         org_city,
@@ -40,12 +31,6 @@ public interface KeycloakUtils {
     int callCheckUsersExist(File checkUsersInputFile, PrintWriter nonExistingUsersOutput) throws Exception;
 
     int downloadInvalidUsers(PrintWriter writer) throws Exception;
-
-    byte[] getUserAvatar(String email) throws Exception;
-
-    void deleteUserAvatar(String email) throws Exception;
-
-    void updateUserAvatar(String emailAddress, File avatarFile) throws Exception;
 
     int updateUserProfile(String email, Map<String, String> attributes) throws Exception;
 

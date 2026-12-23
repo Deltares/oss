@@ -108,58 +108,6 @@ public class KeycloakUtilsImpl extends HttpClientUtils implements KeycloakUtils 
     }
 
     @Override
-    public byte[] getUserAvatar(String email) throws Exception {
-
-        HashMap<String, String> headers = new HashMap<>();
-        headers.put("Content-Type", "application/octet-stream");
-        headers.put("Authorization", "Bearer " + getAccessToken());
-
-        //open connection
-        HttpURLConnection connection = getConnection(getAvatarPath() + "?email=" + email, "GET", headers);
-
-        //get response
-        checkResponse(connection);
-        return readAllBytes(connection);
-    }
-
-    @Override
-    public void deleteUserAvatar(String email) throws Exception {
-        HashMap<String, String> headers = new HashMap<>();
-        headers.put("Authorization", "Bearer " + getAccessToken());
-
-        final Map<String, String> userRepresentation = getKeycloakUserRepresentation(email, null, true);
-        //open connection
-        HttpURLConnection connection = getConnection(getAvatarPath() + '/' + userRepresentation.get("id"), "DELETE", headers);
-
-        //get response
-        checkResponse(connection);
-    }
-
-    @Override
-    public void updateUserAvatar(String email, File avatarFile) throws Exception {
-        final Map<String, String> userRepresentation = getKeycloakUserRepresentation(email, null, true);
-
-        String boundary = "UploadAvatarBoundary";
-        Map<Object, Object> data = new LinkedHashMap<>();
-        data.put("image", avatarFile.toPath());
-
-        final java.net.http.HttpClient client = java.net.http.HttpClient.newBuilder().build();
-
-        final HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(getAvatarPath() + '/' + userRepresentation.get("id")))
-                .header("Authorization", "Bearer " + getAccessToken())
-                .header("Content-Type", "multipart/form-data;boundary=" + boundary)
-                .POST(ofMimeMultipartData(data, boundary))
-                .build();
-
-        final HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-        if (response.statusCode() > 299) {
-            throw new IOException("Error " + response.statusCode() + ": " + response.body());
-        }
-
-    }
-
-    @Override
     public Map<String, String> getUserAttributes(String email) throws Exception {
 
         final Map<String, String> userRepresentation = getKeycloakUserRepresentation(email, null, false);
