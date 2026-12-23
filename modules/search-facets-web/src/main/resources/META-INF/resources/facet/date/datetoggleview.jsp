@@ -34,6 +34,7 @@
 <aui:script use="deltares-search-facet-util">
 
     let selectionFacet = document.getElementById("<portlet:namespace />dateToggleFacetSelection");
+    selectionFacet.value = "<%=selection%>";
     selectionFacet.addEventListener('change', function() {
     var form = document.querySelector('form[name="<portlet:namespace />dateToggleFacetForm"]')
     form.submit();

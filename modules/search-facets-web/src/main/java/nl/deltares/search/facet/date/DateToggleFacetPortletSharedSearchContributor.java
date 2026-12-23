@@ -27,9 +27,6 @@ public class DateToggleFacetPortletSharedSearchContributor implements PortletSha
 
         RenderRequest renderRequest = portletSharedSearchSettings.getRenderRequest();
         String toggleSelection = (String) FacetUtils.getFromSession(portletSharedSearchSettings.getPortletId(), "dateToggleFacetSelection", renderRequest);
-        if (toggleSelection == null) {
-            return;
-        }
         String dateFieldName = "registrationDate";
         try {
             DateRangeFacetConfiguration configuration = _configurationProvider.getPortletInstanceConfiguration(DateRangeFacetConfiguration.class, portletSharedSearchSettings.getThemeDisplay().getLayout(), portletSharedSearchSettings.getPortletId());
@@ -40,13 +37,13 @@ public class DateToggleFacetPortletSharedSearchContributor implements PortletSha
         SimpleDateFormat searchFormat = new SimpleDateFormat("yyyy-MM-dd");
         Date toggleDate = new Date(System.currentTimeMillis());
         String formatted = searchFormat.format(toggleDate);
-        if (toggleSelection.equals("upcoming")) {
-            portletSharedSearchSettings.addFacet(new DeltaresDdmDateRangeFacet(dateFieldName,
-                    formatted, null,
-                    portletSharedSearchSettings.getSearchContext()));
-        } else if (toggleSelection.equals("past")) {
+        if ("past".equals(toggleSelection)) {
             portletSharedSearchSettings.addFacet(new DeltaresDdmDateRangeFacet(dateFieldName,
                     null, formatted,
+                    portletSharedSearchSettings.getSearchContext()));
+        } else {
+            portletSharedSearchSettings.addFacet(new DeltaresDdmDateRangeFacet(dateFieldName,
+                    formatted, null,
                     portletSharedSearchSettings.getSearchContext()));
         }
     }

@@ -8,6 +8,9 @@
         selectionMap = Collections.emptyMap();
     }
     String selection = (String) request.getAttribute("selection");
+    if (selection == null){
+        selection = "";
+    }
     String title = (String) request.getAttribute("title");
     if (title == null){
         title = "";
@@ -36,7 +39,7 @@
             name='<%= "terms-selection-facet-" + ( id )%>'
             type="select"
             label="<%=(title)%>" >
-        <aui:option value="" label ="facet.selection-facet.label.select" selected="<%=selection == null || selection.isEmpty()%>"/>
+        <aui:option value="" label ="facet.selection-facet.label.select" selected="<%=selection.isEmpty()%>"/>
         <% for (String selectionValue : selectionMap.keySet()) { %>
         <aui:option value="<%=selectionValue%>" label ="<%=selectionMap.get(selectionValue)%>" selected="<%=selectionValue.equals(selection)%>"/>
         <%}%>
@@ -47,6 +50,7 @@
 <aui:script use="deltares-search-facet-util">
 
     let selectionFacet = document.getElementById("<portlet:namespace />terms-selection-facet-<%=id%>");
+    selectionFacet.value = "<%=selection%>";
     selectionFacet.addEventListener('change', function() {
         var form = document.querySelector('form[name="<portlet:namespace />selectionFacetForm"]')
         form.submit();
